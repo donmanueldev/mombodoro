@@ -1,5 +1,22 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
+import pomodoro.composeapp.generated.resources.tasks_delete_named
+import pomodoro.composeapp.generated.resources.tasks_filter_completed
+import pomodoro.composeapp.generated.resources.tasks_filter_all
+import pomodoro.composeapp.generated.resources.tasks_filter_pending
+import org.jetbrains.compose.resources.StringResource
+import pomodoro.composeapp.generated.resources.tasks_title
+import pomodoro.composeapp.generated.resources.delete
+import pomodoro.composeapp.generated.resources.tasks_subtitle
+import pomodoro.composeapp.generated.resources.tasks_selected
+import pomodoro.composeapp.generated.resources.tasks_new_placeholder
+import pomodoro.composeapp.generated.resources.tasks_new
+import pomodoro.composeapp.generated.resources.tasks_empty_pending
+import pomodoro.composeapp.generated.resources.tasks_empty_completed
+import pomodoro.composeapp.generated.resources.tasks_empty
+import pomodoro.composeapp.generated.resources.tasks_add
+import pomodoro.composeapp.generated.resources.close
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -39,10 +56,10 @@ private val deleteActionWidth = 96.dp
 private val deleteActionGap = 8.dp
 private const val swipeOpenThreshold = 0.5f
 
-private enum class TaskFilter(val label: String) {
-    Pending("Pendientes"),
-    All("Todas"),
-    Completed("Completadas"),
+private enum class TaskFilter(val label: StringResource) {
+    Pending(Res.string.tasks_filter_pending),
+    All(Res.string.tasks_filter_all),
+    Completed(Res.string.tasks_filter_completed),
 }
 
 @Composable
@@ -77,9 +94,9 @@ fun TasksPanel(
     Column(modifier = modifier.padding(vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Tareas", color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 22.sp)
+                Text(stringResource(Res.string.tasks_title), color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 22.sp)
                 Text(
-                    "Elige una para concentrarte",
+                    stringResource(Res.string.tasks_subtitle),
                     color = AppMutedText,
                     fontFamily = GetFontPoppinsMedium(),
                     fontSize = 13.sp
@@ -89,7 +106,7 @@ fun TasksPanel(
                 TextButton(
                     onClick = onClose,
                     colors = ButtonDefaults.textButtonColors(contentColor = AppText),
-                ) { Text("Cerrar", fontFamily = GetFontPoppinsSemiBold()) }
+                ) { Text(stringResource(Res.string.close), fontFamily = GetFontPoppinsSemiBold()) }
             }
         }
         Spacer(Modifier.height(18.dp))
@@ -104,8 +121,8 @@ fun TasksPanel(
                     false
                 }
             },
-            label = { Text("Nueva tarea") },
-            placeholder = { Text("¿En qué vas a trabajar?") },
+            label = { Text(stringResource(Res.string.tasks_new)) },
+            placeholder = { Text(stringResource(Res.string.tasks_new_placeholder)) },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = AppText,
@@ -122,7 +139,7 @@ fun TasksPanel(
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = AppText, contentColor = Color.White),
             shape = RoundedCornerShape(12.dp),
-        ) { Text("Añadir tarea", fontFamily = GetFontPoppinsSemiBold()) }
+        ) { Text(stringResource(Res.string.tasks_add), fontFamily = GetFontPoppinsSemiBold()) }
         if (tasks.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
             TaskFilterSelector(
@@ -184,7 +201,7 @@ private fun TaskFilterSelector(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        filter.label,
+                        stringResource(filter.label),
                         color = if (isSelected) AppFocusAccent else AppMutedText,
                         fontFamily = GetFontPoppinsMedium(),
                         fontSize = 12.sp,
@@ -202,7 +219,7 @@ private fun TaskFilterSelector(
 private fun EmptyTasks() {
     Surface(color = AppSurface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, AppOutline)) {
         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Aún no hay tareas", color = AppText, fontFamily = GetFontPoppinsSemiBold())
+            Text(stringResource(Res.string.tasks_empty), color = AppText, fontFamily = GetFontPoppinsSemiBold())
         }
     }
 }
@@ -210,9 +227,9 @@ private fun EmptyTasks() {
 @Composable
 private fun EmptyFilteredTasks(filter: TaskFilter) {
     val message = when (filter) {
-        TaskFilter.Pending -> "No hay tareas pendientes"
-        TaskFilter.Completed -> "No hay tareas completadas"
-        TaskFilter.All -> "Aún no hay tareas"
+        TaskFilter.Pending -> stringResource(Res.string.tasks_empty_pending)
+        TaskFilter.Completed -> stringResource(Res.string.tasks_empty_completed)
+        TaskFilter.All -> stringResource(Res.string.tasks_empty)
     }
 
     Surface(color = AppSurface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, AppOutline)) {
@@ -300,7 +317,7 @@ private fun TaskRow(
                         )
                         if (isSelected && !task.isCompleted) {
                             Text(
-                                "Tarea seleccionada",
+                                stringResource(Res.string.tasks_selected),
                                 color = AppFocusAccent,
                                 fontFamily = GetFontPoppinsMedium(),
                                 fontSize = 11.sp
@@ -313,7 +330,7 @@ private fun TaskRow(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_close),
-                            contentDescription = "Eliminar tarea: ${task.title}",
+                            contentDescription = stringResource(Res.string.tasks_delete_named, task.title),
                             tint = AppFocusAccent,
                         )
                     }
@@ -337,7 +354,7 @@ private fun TaskRow(
                             onClick = onDelete,
                         ),
                         contentAlignment = Alignment.Center,
-                    ) { Text("Eliminar", color = Color.White, fontFamily = GetFontPoppinsSemiBold()) }
+                    ) { Text(stringResource(Res.string.delete), color = Color.White, fontFamily = GetFontPoppinsSemiBold()) }
                 }
             }
         }

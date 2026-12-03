@@ -1,5 +1,7 @@
 package dev.momotombo.app.mombodoro.presentation
 
+import pomodoro.composeapp.generated.resources.tasks_load_failed
+import pomodoro.composeapp.generated.resources.Res
 import dev.momotombo.app.mombodoro.data.FocusTask
 import dev.momotombo.app.mombodoro.data.FocusTaskStore
 import kotlin.test.Test
@@ -139,7 +141,7 @@ class FocusTasksControllerTest {
         controller.load(FailingFocusTaskStore())
 
         assertEquals(currentTasks, controller.tasks)
-        assertEquals("No se pudieron cargar tus tareas.", controller.errorMessage)
+        assertEquals(Res.string.tasks_load_failed, controller.errorMessage)
         assertTrue(controller.isReady)
 
         controller.dismissError()

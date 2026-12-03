@@ -1,5 +1,9 @@
 package dev.momotombo.app.mombodoro
 
+import kotlinx.coroutines.runBlocking
+import java.util.Locale
+import dev.momotombo.app.mombodoro.presentation.resolveText
+import dev.momotombo.app.mombodoro.presentation.NotificationText
 import dev.momotombo.app.mombodoro.data.Pomodoro
 import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.data.PomodoroSession
@@ -319,12 +323,8 @@ class ComposeAppDesktopTest {
     @Test
     fun `native notification command preserves its title and message`() {
         val command = MacMenuBarProtocol.notificationCommand(
-            TimerNotification(
-                phase = Pomodoro.FOCUS,
-                title = "Alerta de tiempo · Enfoque · Pomodoro",
-                message = "Quedan 5 minutos para terminar.",
-                requiresAttention = false,
-            )
+            title = "Alerta de tiempo · Enfoque · Pomodoro",
+            message = "Quedan 5 minutos para terminar.",
         )
 
         assertEquals(
@@ -341,8 +341,31 @@ class ComposeAppDesktopTest {
         assertEquals(MacMenuBarAction.HostFailed, MacMenuBarProtocol.actionFrom("hostFailed"))
         assertEquals(
             "testNotification\tUHJ1ZWJhIGRlIE1vbWJvZG9ybw==\tTGFzIG5vdGlmaWNhY2lvbmVzIG5hdGl2YXMgZnVuY2lvbmFuIGNvcnJlY3RhbWVudGUu",
-            MacMenuBarProtocol.testNotificationCommand(),
+            MacMenuBarProtocol.testNotificationCommand(
+                title = "Prueba de Mombodoro",
+                message = "Las notificaciones nativas funcionan correctamente.",
+            ),
         )
+    }
+
+    @Test
+    fun `notifications are translated to english`() {
+        val previous = Locale.getDefault()
+        Locale.setDefault(Locale.US)
+        try {
+            val notification = TimerNotification(TimerEvent.TimeWarning(Pomodoro.BREAK, 3 * 60), "Pomodoro")
+
+            assertEquals(
+                NotificationText("Time alert · Short break", "3 minutes left."),
+                runBlocking { notification.resolveText() },
+            )
+            assertEquals(
+                "Time’s up · Focus · Pomodoro",
+                runBlocking { TimerNotification(TimerEvent.PhaseCompleted(Pomodoro.FOCUS), "Pomodoro").resolveText().title },
+            )
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test
@@ -364,7 +387,10 @@ class ComposeAppDesktopTest {
         assertIs<TimerEvent.PhaseCompleted>(state.tick())
         assertEquals(Pomodoro.BREAK, state.session?.phase)
         assertEquals(false, state.session?.isRunning)
-        assertEquals("Tiempo completado · Enfoque · Pomodoro", state.notification?.title)
+        assertEquals(
+            NotificationText("Tiempo completado · Enfoque · Pomodoro", "Tu sesión de enfoque terminó. Es momento de descansar."),
+            runBlocking { state.notification?.resolveText() },
+        )
         assertEquals(true, state.notification?.requiresAttention)
         assertEquals(null, state.tick())
     }

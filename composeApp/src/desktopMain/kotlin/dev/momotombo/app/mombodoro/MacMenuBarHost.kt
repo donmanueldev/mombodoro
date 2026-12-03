@@ -43,17 +43,11 @@ internal object MacMenuBarProtocol {
         (session?.let(::timerTitle) ?: "--:--").encode(),
     ).joinToString("\t")
 
-    fun notificationCommand(notification: TimerNotification): String = listOf(
-        "notification",
-        notification.title.encode(),
-        notification.message.encode(),
-    ).joinToString("\t")
+    fun notificationCommand(title: String, message: String): String =
+        listOf("notification", title.encode(), message.encode()).joinToString("\t")
 
-    fun testNotificationCommand(): String = listOf(
-        "testNotification",
-        "Prueba de Mombodoro".encode(),
-        "Las notificaciones nativas funcionan correctamente.".encode(),
-    ).joinToString("\t")
+    fun testNotificationCommand(title: String, message: String): String =
+        listOf("testNotification", title.encode(), message.encode()).joinToString("\t")
 
     private fun String.encode(): String = Base64.getEncoder().encodeToString(toByteArray())
 
@@ -93,12 +87,12 @@ class MacMenuBarHost private constructor(private val process: Process) {
         send(MacMenuBarProtocol.timerCommand(session))
     }
 
-    fun notify(notification: TimerNotification) {
-        send(MacMenuBarProtocol.notificationCommand(notification))
+    fun notify(title: String, message: String) {
+        send(MacMenuBarProtocol.notificationCommand(title, message))
     }
 
-    fun testNotification() {
-        send(MacMenuBarProtocol.testNotificationCommand())
+    fun testNotification(title: String, message: String) {
+        send(MacMenuBarProtocol.testNotificationCommand(title, message))
     }
 
     fun openNotificationSettings() {

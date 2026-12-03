@@ -1,5 +1,9 @@
 package dev.momotombo.app.mombodoro
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
+import pomodoro.composeapp.generated.resources.Res
+import pomodoro.composeapp.generated.resources.show_tasks
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asSkiaBitmap
@@ -60,7 +64,7 @@ class AppStoreScreenshotGeneratorTest {
                     )
                 }
             }
-            onNodeWithContentDescription("Mostrar tareas").performClick()
+            onNodeWithContentDescription(runBlocking { getString(Res.string.show_tasks) }).performClick()
             saveScreenshot(outputDirectory.resolve("02-enfoque-con-tareas.png"))
         }
 
