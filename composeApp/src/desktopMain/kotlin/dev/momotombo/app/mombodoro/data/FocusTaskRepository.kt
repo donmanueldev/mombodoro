@@ -169,16 +169,18 @@ class FocusTaskRepository private constructor(private val databasePath: Path) : 
     private fun connection() = DriverManager.getConnection("jdbc:sqlite:${databasePath.toAbsolutePath()}")
 
     companion object {
-        fun openDefault(): FocusTaskRepository {
-            val userHome = Paths.get(System.getProperty("user.home"))
-            val directory = if (System.getProperty("os.name") == "Mac OS X") {
-                userHome.resolve("Library/Application Support/Mombodoro")
-            } else {
-                userHome.resolve(".mombodoro")
-            }
-            return FocusTaskRepository(directory.resolve("mombodoro.db"))
-        }
+        fun openDefault(): FocusTaskRepository = FocusTaskRepository(defaultDatabasePath())
 
         fun open(databasePath: Path): FocusTaskRepository = FocusTaskRepository(databasePath)
     }
+}
+
+fun defaultDatabasePath(): Path {
+    val userHome = Paths.get(System.getProperty("user.home"))
+    val directory = if (System.getProperty("os.name") == "Mac OS X") {
+        userHome.resolve("Library/Application Support/Mombodoro")
+    } else {
+        userHome.resolve(".mombodoro")
+    }
+    return directory.resolve("mombodoro.db")
 }

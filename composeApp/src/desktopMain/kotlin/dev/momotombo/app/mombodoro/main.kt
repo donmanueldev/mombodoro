@@ -6,10 +6,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 import dev.momotombo.app.mombodoro.data.FocusTaskRepository
 import dev.momotombo.app.mombodoro.data.PomodoroSession
+import dev.momotombo.app.mombodoro.data.TimerSessionRepository
+import dev.momotombo.app.mombodoro.data.TimerSessionStore
+import dev.momotombo.app.mombodoro.data.defaultDatabasePath
 import dev.momotombo.app.mombodoro.presentation.FocusTasksController
 import dev.momotombo.app.mombodoro.presentation.NotificationSettingsAction
 import dev.momotombo.app.mombodoro.presentation.NotificationSettingsState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import pomodoro.composeapp.generated.resources.Res
@@ -32,11 +37,18 @@ fun main() {
 private const val MinimumWindowWidth = 760
 private const val MinimumWindowHeight = 720
 
-private fun launchMombodoro() = application {
+private fun launchMombodoro() {
+    val sessionStore = runCatching { TimerSessionRepository(defaultDatabasePath()) }.getOrNull()
+    val savedSession = sessionStore?.let { store -> runCatching { store.load() }.getOrNull() }
+    application { MombodoroApplication(sessionStore, savedSession) }
+}
+
+@Composable
+private fun ApplicationScope.MombodoroApplication(sessionStore: TimerSessionStore?, savedSession: PomodoroSession?) {
     val isMacOS = System.getProperty("os.name") == "Mac OS X"
     val windowState = rememberWindowState(size = DpSize(1280.dp, 820.dp))
     val trayState = rememberTrayState()
-    val timerState = remember { PomodoroTimerState() }
+    val timerState = remember { PomodoroTimerState().apply { savedSession?.let(::restore) } }
     val taskController = remember { FocusTasksController() }
     var isWindowActive by remember { mutableStateOf(false) }
     var shouldActivateWindow by remember { mutableStateOf(false) }
@@ -72,8 +84,22 @@ private fun launchMombodoro() = application {
         onDispose { macMenuBarHost?.close() }
     }
 
+    if (sessionStore != null) {
+        LaunchedEffect(timerState) {
+            snapshotFlow { timerState.session?.let { if (it.isRunning) it.copy(remainingSeconds = 0) else it } }
+                .distinctUntilChanged()
+                .collect {
+                    val session = timerState.session
+                    withContext(Dispatchers.IO) { runCatching { sessionStore.save(session) } }
+                }
+        }
+        DisposableEffect(timerState) {
+            onDispose { runCatching { sessionStore.save(timerState.session) } }
+        }
+    }
+
     LaunchedEffect(taskController) {
-        taskController.load(withContext(kotlinx.coroutines.Dispatchers.IO) { FocusTaskRepository.openDefault() })
+        taskController.load(withContext(Dispatchers.IO) { FocusTaskRepository.openDefault() })
     }
 
     SideEffect {

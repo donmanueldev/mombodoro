@@ -42,6 +42,12 @@ class PomodoroTimerState internal constructor(
         resetClock()
     }
 
+    fun restore(savedSession: PomodoroSession) {
+        session = savedSession.copy(isRunning = false, speed = TimerSpeed.NORMAL)
+        notification = null
+        resetClock()
+    }
+
     fun clearSession() {
         session = null
         notification = null
