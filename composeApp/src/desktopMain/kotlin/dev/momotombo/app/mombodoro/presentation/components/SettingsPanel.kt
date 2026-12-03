@@ -1,11 +1,14 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
@@ -72,6 +76,28 @@ fun SettingsPanel(
             TimeSettingItem("Antes del descanso largo", draft.cyclesBeforeLongBreak, AppText, onValueChange = { value ->
                 draft = draft.copy(cyclesBeforeLongBreak = value)
             }, minValue = 1, maxValue = 10)
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().toggleable(
+                    value = draft.autoStartNextPhase,
+                    role = Role.Switch,
+                    onValueChange = { draft = draft.copy(autoStartNextPhase = it) },
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Iniciar la siguiente fase sola",
+                    modifier = Modifier.weight(1f),
+                    color = AppText,
+                    fontFamily = GetFontPoppinsMedium(),
+                    fontSize = 14.sp,
+                )
+                Switch(
+                    checked = draft.autoStartNextPhase,
+                    onCheckedChange = null,
+                    colors = SwitchDefaults.colors(checkedTrackColor = AppText),
+                )
+            }
             if (notificationSettings != null) {
                 HorizontalDivider(Modifier.padding(vertical = 24.dp), color = AppOutline)
                 Text("Notificaciones", color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)

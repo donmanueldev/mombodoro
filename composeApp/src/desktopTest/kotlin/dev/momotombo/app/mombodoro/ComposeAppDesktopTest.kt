@@ -48,6 +48,34 @@ class ComposeAppDesktopTest {
     }
 
     @Test
+    fun `auto start keeps the timer running into the next phase`() {
+        val configuration = testConfiguration().copy(autoStartNextPhase = true)
+        val session = PomodoroSession.start(configuration).copy(remainingSeconds = 1, isRunning = true)
+
+        val result = session.tick()
+
+        assertEquals(Pomodoro.BREAK, result.session.phase)
+        assertEquals(true, result.session.isRunning)
+        assertIs<TimerEvent.PhaseCompleted>(result.event)
+    }
+
+    @Test
+    fun `timer state keeps counting after an auto started phase change`() {
+        val clock = FakeMonotonicClock()
+        val state = PomodoroTimerState(clock)
+        state.selectFocusType(testConfiguration().copy(focusSeconds = 2, autoStartNextPhase = true))
+        state.toggleRunning()
+        clock.advanceSeconds(2)
+        state.tick()
+        clock.advanceSeconds(3)
+
+        state.tick()
+
+        assertEquals(Pomodoro.BREAK, state.session?.phase)
+        assertEquals(5 * 60 - 3, state.session?.remainingSeconds)
+    }
+
+    @Test
     fun `completing the configured number of focus periods starts a long break`() {
         val configuration = testConfiguration(cycles = 2)
         val session = PomodoroSession.start(configuration).copy(

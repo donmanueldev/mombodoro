@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class TimerSessionRepositoryTest {
-    private val configuration = PomodoroConfiguration("Estudio", 50 * 60, 10 * 60, 30 * 60, 3)
+    private val configuration = PomodoroConfiguration("Estudio", 50 * 60, 10 * 60, 30 * 60, 3, autoStartNextPhase = true)
 
     private fun repository() =
         TimerSessionRepository(Files.createTempDirectory("mombodoro-session").resolve("mombodoro.db"))

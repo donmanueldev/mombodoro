@@ -6,6 +6,7 @@ data class PomodoroConfiguration(
     val shortBreakSeconds: Int,
     val longBreakSeconds: Int,
     val cyclesBeforeLongBreak: Int,
+    val autoStartNextPhase: Boolean = false,
 ) {
     init {
         require(name.isNotBlank()) { "A focus type needs a name." }
@@ -119,7 +120,7 @@ data class PomodoroSession(
                 phase = nextPhase,
                 remainingSeconds = configuration.durationFor(nextPhase),
                 completedFocusSessions = nextCompletedFocusSessions,
-                isRunning = false,
+                isRunning = configuration.autoStartNextPhase,
             ),
             event = TimerEvent.PhaseCompleted(phase),
         )
