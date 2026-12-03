@@ -10,7 +10,7 @@ val macArchitecture = when (System.getProperty("os.arch")) {
 }
 val macSqliteArchitecture = if (macArchitecture == "arm64") "aarch64" else macArchitecture
 val macSqliteLibraryName = "libsqlitejdbc.dylib"
-val macSigningIdentity =providers.gradleProperty("compose.desktop.mac.signing.identity")
+val macSigningIdentity = providers.gradleProperty("compose.desktop.mac.signing.identity")
 val effectiveMacSigningIdentity = macSigningIdentity.orElse("-")
 val macAppStore = providers.gradleProperty("mombodoro.appStore").map(String::toBoolean).orElse(false)
 val macProvisioningProfile = providers.gradleProperty("mombodoro.provisioningProfile").orElse(
@@ -305,7 +305,7 @@ val packagedMacApplication = layout.buildDirectory.dir("compose/binaries/main/ap
 val packagedMacRuntime = packagedMacApplication.map { it.dir("Contents/runtime") }
 val packagedMacSkiko = packagedMacApplication.map { it.file("Contents/app/libskiko-macos-arm64.dylib") }
 val packagedMacSqlite = packagedMacApplication.map { it.file("Contents/app/resources/$macSqliteLibraryName") }
-val packagedMacNotificationHost =packagedMacApplication.map {
+val packagedMacNotificationHost = packagedMacApplication.map {
     it.dir("Contents/app/resources/MombodoroNotificationHost.app")
 }
 val appStoreEntitlements = layout.projectDirectory.file("src/desktopMain/native/macos/Mombodoro.entitlements")
