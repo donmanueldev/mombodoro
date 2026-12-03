@@ -67,9 +67,9 @@ class PomodoroTimerState internal constructor(
     }
 
     fun saveSettings(configuration: PomodoroConfiguration) {
-        session = session?.restartWith(configuration)
-        notification = null
-        resetClock()
+        advanceToNow()
+        session = session?.applySettings(configuration)
+        if (session?.isRunning != true) resetClock()
     }
 
     fun changeSpeed(speed: TimerSpeed) {

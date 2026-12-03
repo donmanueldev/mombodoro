@@ -65,7 +65,18 @@ data class PomodoroSession(
 
     fun changeSpeed(speed: TimerSpeed): PomodoroSession = copy(speed = speed)
 
-    fun restartWith(configuration: PomodoroConfiguration): PomodoroSession = start(configuration)
+    fun applySettings(configuration: PomodoroConfiguration): PomodoroSession {
+        val completed = completedFocusSessions.coerceAtMost(configuration.cyclesBeforeLongBreak - 1)
+        if (configuration.durationFor(phase) == this.configuration.durationFor(phase)) {
+            return copy(configuration = configuration, completedFocusSessions = completed)
+        }
+        return copy(
+            configuration = configuration,
+            completedFocusSessions = completed,
+            remainingSeconds = configuration.durationFor(phase),
+            isRunning = false,
+        )
+    }
 
     fun switchTo(phase: Pomodoro): PomodoroSession = copy(
         phase = phase,

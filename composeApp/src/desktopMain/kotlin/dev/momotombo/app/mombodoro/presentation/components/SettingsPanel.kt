@@ -115,7 +115,7 @@ fun SettingsPanel(
             }
             Surface(modifier = Modifier.fillMaxWidth().padding(top = 24.dp), color = AppCanvas, shape = RoundedCornerShape(12.dp)) {
                 Text(
-                    "Guardar reinicia la sesión actual desde enfoque.",
+                    "Si cambias la duración de la fase actual, esa fase vuelve a empezar.",
                     modifier = Modifier.padding(14.dp),
                     color = AppMutedText,
                     fontFamily = GetFontPoppinsMedium(),
@@ -136,7 +136,7 @@ fun SettingsPanel(
                         onClose()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AppText, contentColor = Color.White),
-                ) { Text("Guardar y reiniciar", fontFamily = GetFontPoppinsSemiBold()) }
+                ) { Text("Guardar", fontFamily = GetFontPoppinsSemiBold()) }
             }
         }
     }
