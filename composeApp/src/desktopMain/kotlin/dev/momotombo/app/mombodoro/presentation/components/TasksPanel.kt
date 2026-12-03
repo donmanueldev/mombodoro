@@ -86,7 +86,10 @@ fun TasksPanel(
                 )
             }
             if (onClose != null) {
-                TextButton(onClick = onClose) { Text("Cerrar") }
+                TextButton(
+                    onClick = onClose,
+                    colors = ButtonDefaults.textButtonColors(contentColor = AppText),
+                ) { Text("Cerrar", fontFamily = GetFontPoppinsSemiBold()) }
             }
         }
         Spacer(Modifier.height(18.dp))
