@@ -1,5 +1,12 @@
 package dev.momotombo.app.mombodoro.presentation
 
+import pomodoro.composeapp.generated.resources.tasks_delete_failed
+import pomodoro.composeapp.generated.resources.tasks_update_failed
+import pomodoro.composeapp.generated.resources.tasks_select_failed
+import pomodoro.composeapp.generated.resources.tasks_save_failed
+import pomodoro.composeapp.generated.resources.tasks_load_failed
+import pomodoro.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,12 +34,12 @@ class FocusTasksController {
     var isReady by mutableStateOf(false)
         private set
 
-    var errorMessage by mutableStateOf<String?>(null)
+    var errorMessage by mutableStateOf<StringResource?>(null)
         private set
 
     suspend fun load(store: FocusTaskStore) = mutationMutex.withLock {
         isReady = false
-        runOperation("No se pudieron cargar tus tareas.") {
+        runOperation(Res.string.tasks_load_failed) {
             val loadedTasks = withContext(Dispatchers.IO) { store.loadAll() }
             val storedSelectedTaskId = withContext(Dispatchers.IO) { store.loadSelectedTaskId() }
             this.store = store
@@ -53,7 +60,7 @@ class FocusTasksController {
         if (normalizedTitle.isEmpty()) return@withLock
 
         val activeStore = store ?: return@withLock
-        runOperation("No se pudo guardar la tarea.") {
+        runOperation(Res.string.tasks_save_failed) {
             val task = withContext(Dispatchers.IO) { activeStore.add(normalizedTitle) }
             mutableTasks += task
             if (mutableTasks.none { it.id == selectedTaskId && !it.isCompleted }) {
@@ -66,7 +73,7 @@ class FocusTasksController {
     suspend fun select(id: Long) = mutationMutex.withLock {
         if (mutableTasks.any { it.id == id && !it.isCompleted }) {
             val activeStore = store ?: return@withLock
-            runOperation("No se pudo seleccionar la tarea.") {
+            runOperation(Res.string.tasks_select_failed) {
                 withContext(Dispatchers.IO) { activeStore.saveSelectedTaskId(id) }
                 selectedTaskId = id
             }
@@ -79,7 +86,7 @@ class FocusTasksController {
 
         val updatedTask = mutableTasks[index].copy(isCompleted = !mutableTasks[index].isCompleted)
         val activeStore = store ?: return@withLock
-        runOperation("No se pudo actualizar la tarea.") {
+        runOperation(Res.string.tasks_update_failed) {
             val clearsSelection = updatedTask.isCompleted && selectedTaskId == id
             withContext(Dispatchers.IO) {
                 if (clearsSelection) {
@@ -97,7 +104,7 @@ class FocusTasksController {
         if (mutableTasks.none { it.id == id }) return@withLock
 
         val activeStore = store ?: return@withLock
-        runOperation("No se pudo eliminar la tarea.") {
+        runOperation(Res.string.tasks_delete_failed) {
             val replacementId = if (selectedTaskId == id) {
                 mutableTasks.firstOrNull { it.id != id && !it.isCompleted }?.id
             } else {
@@ -118,7 +125,7 @@ class FocusTasksController {
         errorMessage = null
     }
 
-    private suspend fun runOperation(message: String, operation: suspend () -> Unit) {
+    private suspend fun runOperation(message: StringResource, operation: suspend () -> Unit) {
         try {
             operation()
             errorMessage = null

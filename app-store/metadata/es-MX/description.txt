@@ -10,6 +10,8 @@ Con Mombodoro puedes:
 • Alternar entre enfoque, descanso corto y descanso largo.
 • Recibir avisos cuando un bloque está por terminar.
 • Controlar el temporizador desde la barra de menús.
+• Iniciar la siguiente fase automáticamente, si lo prefieres.
+• Ver cuántos enfoques completaste hoy.
 
 Mombodoro no requiere una cuenta, no incluye publicidad y mantiene tus tareas y preferencias en tu Mac.
 

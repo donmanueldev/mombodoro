@@ -1,5 +1,8 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
+import pomodoro.composeapp.generated.resources.increase
+import pomodoro.composeapp.generated.resources.decrease
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -56,7 +59,7 @@ fun TimeSettingItem(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_minus),
-                    contentDescription = "Menos",
+                    contentDescription = stringResource(Res.string.decrease),
                     tint = textColor
                 )
             }
@@ -79,7 +82,7 @@ fun TimeSettingItem(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_plus),
-                    contentDescription = "Más",
+                    contentDescription = stringResource(Res.string.increase),
                     tint = textColor
                 )
             }

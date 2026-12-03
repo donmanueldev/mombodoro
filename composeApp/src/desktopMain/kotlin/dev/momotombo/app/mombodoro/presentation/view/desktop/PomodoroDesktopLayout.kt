@@ -1,5 +1,11 @@
 package dev.momotombo.app.mombodoro.presentation.view.desktop
 
+import pomodoro.composeapp.generated.resources.show_tasks
+import pomodoro.composeapp.generated.resources.select_task_hint
+import pomodoro.composeapp.generated.resources.open_settings
+import pomodoro.composeapp.generated.resources.hide_tasks
+import pomodoro.composeapp.generated.resources.app_name
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -163,7 +169,7 @@ private fun TopBar(
         modifier = Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 32.dp),
     ) {
         Text(
-            "Mombodoro",
+            stringResource(Res.string.app_name),
             modifier = Modifier.align(Alignment.CenterStart),
             color = AppText,
             fontFamily = GetFontPoppinsSemiBold(),
@@ -280,7 +286,7 @@ private fun TimerWorkspace(
             Spacer(Modifier.height(22.dp))
             if (selectedTask == null) {
                 Text(
-                    text = "Selecciona una tarea para esta sesión",
+                    text = stringResource(Res.string.select_task_hint),
                     color = AppMutedText,
                     fontFamily = GetFontPoppinsMedium(),
                     fontSize = 14.sp,
@@ -308,7 +314,7 @@ private fun SettingsButton(onClick: () -> Unit) {
     ) {
         Image(
             painter = painterResource(Res.drawable.ic_settings),
-            contentDescription = "Abrir ajustes",
+            contentDescription = stringResource(Res.string.open_settings),
             colorFilter = ColorFilter.tint(AppText),
         )
     }
@@ -329,7 +335,7 @@ private fun TaskButton(isOpen: Boolean, onClick: () -> Unit) {
     ) {
         Image(
             painter = painterResource(Res.drawable.ic_tasks),
-            contentDescription = if (isOpen) "Ocultar tareas" else "Mostrar tareas",
+            contentDescription = if (isOpen) stringResource(Res.string.hide_tasks) else stringResource(Res.string.show_tasks),
             colorFilter = ColorFilter.tint(if (isOpen) Color.White else AppText),
         )
     }

@@ -8,7 +8,6 @@ import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.data.PomodoroSession
 import dev.momotombo.app.mombodoro.data.TimerEvent
 import dev.momotombo.app.mombodoro.data.TimerSpeed
-import dev.momotombo.app.mombodoro.data.displayTitle
 
 internal fun interface MonotonicClock {
     fun nowNanos(): Long
@@ -16,12 +15,10 @@ internal fun interface MonotonicClock {
 
 private val SystemMonotonicClock = MonotonicClock(System::nanoTime)
 
-data class TimerNotification(
-    val phase: Pomodoro,
-    val title: String,
-    val message: String,
-    val requiresAttention: Boolean,
-)
+data class TimerNotification(val event: TimerEvent, val configurationName: String) {
+    val phase: Pomodoro get() = event.phase
+    val requiresAttention: Boolean get() = event is TimerEvent.PhaseCompleted
+}
 
 /** Single source of truth shared by the window, tray and macOS menu bar. */
 class PomodoroTimerState internal constructor(
@@ -116,7 +113,7 @@ class PomodoroTimerState internal constructor(
         elapsedRemainderNanos %= nanosPerSessionSecond
         val result = currentSession.advanceBy(elapsedSeconds)
         session = result.session
-        notification = result.event?.toNotification(currentSession.configuration)
+        notification = result.event?.let { TimerNotification(it, currentSession.configuration.name) }
         if (result.event == TimerEvent.PhaseCompleted(Pomodoro.FOCUS)) {
             onFocusCompleted(currentSession.configuration.focusSeconds)
         }
@@ -128,26 +125,4 @@ class PomodoroTimerState internal constructor(
         lastUpdateNanos = null
         elapsedRemainderNanos = 0L
     }
-}
-
-internal fun TimerEvent.toNotification(configuration: PomodoroConfiguration): TimerNotification = when (this) {
-    is TimerEvent.TimeWarning -> TimerNotification(
-        phase = phase,
-        title = "Alerta de tiempo · ${phase.displayTitle(configuration)}",
-        message = when (secondsRemaining) {
-            5 * 60 -> "Quedan 5 minutos para terminar."
-            else -> "Quedan 3 minutos para terminar."
-        },
-        requiresAttention = false,
-    )
-
-    is TimerEvent.PhaseCompleted -> TimerNotification(
-        phase = phase,
-        title = "Tiempo completado · ${phase.displayTitle(configuration)}",
-        message = when (phase) {
-            Pomodoro.FOCUS -> "Tu sesión de enfoque terminó. Es momento de descansar."
-            Pomodoro.BREAK, Pomodoro.LONG_BREAK -> "Tu descanso terminó. Es momento de volver a enfocarte."
-        },
-        requiresAttention = true,
-    )
 }

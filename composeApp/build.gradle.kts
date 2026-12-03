@@ -227,6 +227,15 @@ compose.desktop {
                 minimumSystemVersion = macMinimumSystemVersion
                 packageBuildVersion = applicationBuildNumber.get()
                 appCategory = "public.app-category.productivity"
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>CFBundleLocalizations</key>
+                        <array>
+                            <string>es</string>
+                            <string>en</string>
+                        </array>
+                    """.trimIndent()
+                }
                 appStore = macAppStore.get()
                 if (macAppStore.get()) {
                     entitlementsFile.set(project.file("src/desktopMain/native/macos/Mombodoro.entitlements"))
@@ -243,6 +252,10 @@ compose.desktop {
             }
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    jvmArgs("-Duser.language=es", "-Duser.country=MX")
 }
 
 tasks.configureEach {

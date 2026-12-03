@@ -1,5 +1,24 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
+import pomodoro.composeapp.generated.resources.settings_title
+import pomodoro.composeapp.generated.resources.settings_subtitle
+import pomodoro.composeapp.generated.resources.settings_short_break_minutes
+import pomodoro.composeapp.generated.resources.settings_send_test
+import pomodoro.composeapp.generated.resources.settings_save_note
+import pomodoro.composeapp.generated.resources.settings_notifications_hint
+import pomodoro.composeapp.generated.resources.settings_notifications
+import pomodoro.composeapp.generated.resources.settings_long_break_minutes
+import pomodoro.composeapp.generated.resources.settings_focus_minutes
+import pomodoro.composeapp.generated.resources.settings_durations
+import pomodoro.composeapp.generated.resources.settings_before_long_break
+import pomodoro.composeapp.generated.resources.settings_auto_start
+import pomodoro.composeapp.generated.resources.save
+import pomodoro.composeapp.generated.resources.open_settings
+import pomodoro.composeapp.generated.resources.cycles
+import pomodoro.composeapp.generated.resources.close
+import pomodoro.composeapp.generated.resources.cancel
+import pomodoro.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,33 +66,33 @@ fun SettingsPanel(
         Column(Modifier.padding(28.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Ajustes de sesión", color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 21.sp)
-                    Text("Personaliza el siguiente ciclo", color = AppMutedText, fontFamily = GetFontPoppinsMedium(), fontSize = 13.sp)
+                    Text(stringResource(Res.string.settings_title), color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 21.sp)
+                    Text(stringResource(Res.string.settings_subtitle), color = AppMutedText, fontFamily = GetFontPoppinsMedium(), fontSize = 13.sp)
                 }
                 Button(
                     onClick = onClose,
                     colors = ButtonDefaults.buttonColors(containerColor = AppCanvas, contentColor = AppText),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("Cerrar") }
+                ) { Text(stringResource(Res.string.close)) }
             }
             HorizontalDivider(Modifier.padding(vertical = 24.dp), color = AppOutline)
-            Text("Duraciones", color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)
+            Text(stringResource(Res.string.settings_durations), color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)
             Spacer(Modifier.height(14.dp))
-            TimeSettingItem("Enfoque (minutos)", draft.focusSeconds / 60, AppText, onValueChange = { value ->
+            TimeSettingItem(stringResource(Res.string.settings_focus_minutes), draft.focusSeconds / 60, AppText, onValueChange = { value ->
                 draft = draft.copy(focusSeconds = value * 60)
             })
             Spacer(Modifier.height(16.dp))
-            TimeSettingItem("Descanso corto (minutos)", draft.shortBreakSeconds / 60, AppText, onValueChange = { value ->
+            TimeSettingItem(stringResource(Res.string.settings_short_break_minutes), draft.shortBreakSeconds / 60, AppText, onValueChange = { value ->
                 draft = draft.copy(shortBreakSeconds = value * 60)
             })
             Spacer(Modifier.height(16.dp))
-            TimeSettingItem("Descanso largo (minutos)", draft.longBreakSeconds / 60, AppText, onValueChange = { value ->
+            TimeSettingItem(stringResource(Res.string.settings_long_break_minutes), draft.longBreakSeconds / 60, AppText, onValueChange = { value ->
                 draft = draft.copy(longBreakSeconds = value * 60)
             })
             HorizontalDivider(Modifier.padding(vertical = 24.dp), color = AppOutline)
-            Text("Ciclos", color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)
+            Text(stringResource(Res.string.cycles), color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)
             Spacer(Modifier.height(14.dp))
-            TimeSettingItem("Antes del descanso largo", draft.cyclesBeforeLongBreak, AppText, onValueChange = { value ->
+            TimeSettingItem(stringResource(Res.string.settings_before_long_break), draft.cyclesBeforeLongBreak, AppText, onValueChange = { value ->
                 draft = draft.copy(cyclesBeforeLongBreak = value)
             }, minValue = 1, maxValue = 10)
             Spacer(Modifier.height(16.dp))
@@ -86,7 +105,7 @@ fun SettingsPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Iniciar la siguiente fase sola",
+                    stringResource(Res.string.settings_auto_start),
                     modifier = Modifier.weight(1f),
                     color = AppText,
                     fontFamily = GetFontPoppinsMedium(),
@@ -100,10 +119,10 @@ fun SettingsPanel(
             }
             if (notificationSettings != null) {
                 HorizontalDivider(Modifier.padding(vertical = 24.dp), color = AppOutline)
-                Text("Notificaciones", color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)
+                Text(stringResource(Res.string.settings_notifications), color = AppText, fontFamily = GetFontPoppinsSemiBold(), fontSize = 14.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Recibe avisos al finalizar cada bloque.",
+                    stringResource(Res.string.settings_notifications_hint),
                     color = AppMutedText,
                     fontFamily = GetFontPoppinsMedium(),
                     fontSize = 12.sp,
@@ -111,7 +130,7 @@ fun SettingsPanel(
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        notificationSettings.permissionLabel,
+                        stringResource(notificationSettings.permissionLabel),
                         modifier = Modifier.weight(1f),
                         color = AppText,
                         fontFamily = GetFontPoppinsSemiBold(),
@@ -121,11 +140,11 @@ fun SettingsPanel(
                         enabled = notificationSettings.canTest,
                         onClick = { onNotificationAction(NotificationSettingsAction.Test) },
                         colors = ButtonDefaults.textButtonColors(contentColor = AppText),
-                    ) { Text("Enviar prueba", fontFamily = GetFontPoppinsSemiBold()) }
+                    ) { Text(stringResource(Res.string.settings_send_test), fontFamily = GetFontPoppinsSemiBold()) }
                 }
                 notificationSettings.testResultLabel?.let { result ->
                     Text(
-                        result,
+                        stringResource(result),
                         color = AppText,
                         fontFamily = GetFontPoppinsSemiBold(),
                         fontSize = 12.sp,
@@ -136,12 +155,12 @@ fun SettingsPanel(
                     Button(
                         onClick = { onNotificationAction(NotificationSettingsAction.OpenSystemSettings) },
                         colors = ButtonDefaults.buttonColors(containerColor = AppCanvas, contentColor = AppText),
-                    ) { Text("Abrir ajustes", fontFamily = GetFontPoppinsSemiBold()) }
+                    ) { Text(stringResource(Res.string.open_settings), fontFamily = GetFontPoppinsSemiBold()) }
                 }
             }
             Surface(modifier = Modifier.fillMaxWidth().padding(top = 24.dp), color = AppCanvas, shape = RoundedCornerShape(12.dp)) {
                 Text(
-                    "Si cambias la duración de la fase actual, esa fase vuelve a empezar.",
+                    stringResource(Res.string.settings_save_note),
                     modifier = Modifier.padding(14.dp),
                     color = AppMutedText,
                     fontFamily = GetFontPoppinsMedium(),
@@ -154,7 +173,7 @@ fun SettingsPanel(
                     modifier = Modifier.weight(1f),
                     onClick = onClose,
                     colors = ButtonDefaults.buttonColors(containerColor = AppCanvas, contentColor = AppText),
-                ) { Text("Cancelar", fontFamily = GetFontPoppinsSemiBold()) }
+                ) { Text(stringResource(Res.string.cancel), fontFamily = GetFontPoppinsSemiBold()) }
                 Button(
                     modifier = Modifier.weight(1.4f),
                     onClick = {
@@ -162,7 +181,7 @@ fun SettingsPanel(
                         onClose()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AppText, contentColor = Color.White),
-                ) { Text("Guardar", fontFamily = GetFontPoppinsSemiBold()) }
+                ) { Text(stringResource(Res.string.save), fontFamily = GetFontPoppinsSemiBold()) }
             }
         }
     }

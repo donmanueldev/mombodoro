@@ -68,10 +68,11 @@ final class MenuBarHost: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func configureMenu() {
-        menu.addItem(menuItem("Mostrar Mombodoro", action: #selector(showWindow)))
-        menu.addItem(menuItem("Ocultar Mombodoro", action: #selector(hideWindow)))
+        let english = Locale.preferredLanguages.first?.hasPrefix("en") ?? false
+        menu.addItem(menuItem(english ? "Show Mombodoro" : "Mostrar Mombodoro", action: #selector(showWindow)))
+        menu.addItem(menuItem(english ? "Hide Mombodoro" : "Ocultar Mombodoro", action: #selector(hideWindow)))
         menu.addItem(.separator())
-        menu.addItem(menuItem("Salir", action: #selector(exitApplication)))
+        menu.addItem(menuItem(english ? "Quit" : "Salir", action: #selector(exitApplication)))
     }
 
     @objc private func handleStatusClick() {

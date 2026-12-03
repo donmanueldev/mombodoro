@@ -1,5 +1,15 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
+import pomodoro.composeapp.generated.resources.preset_custom
+import pomodoro.composeapp.generated.resources.save
+import pomodoro.composeapp.generated.resources.custom_title
+import pomodoro.composeapp.generated.resources.custom_short_break_minutes
+import pomodoro.composeapp.generated.resources.custom_long_break_minutes
+import pomodoro.composeapp.generated.resources.custom_focus_minutes
+import pomodoro.composeapp.generated.resources.custom_cycles
+import pomodoro.composeapp.generated.resources.cancel
+import pomodoro.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +39,7 @@ fun CustomFocusDialog(
     var longBreakTime by remember { mutableStateOf(15) }
     var cycles by remember { mutableStateOf(4) }
 
+    val customName = stringResource(Res.string.preset_custom)
     val backgroundColor = AppCanvas
     val textColor = AppText
 
@@ -44,7 +55,7 @@ fun CustomFocusDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Configuración personalizada",
+                    text = stringResource(Res.string.custom_title),
                     fontFamily = GetFontPoppinsSemiBold(),
                     fontSize = 20.sp,
                     color = textColor,
@@ -52,7 +63,7 @@ fun CustomFocusDialog(
                 )
 
                 TimeSettingItem(
-                    title = "Tiempo de enfoque (min)",
+                    title = stringResource(Res.string.custom_focus_minutes),
                     value = focusTime,
                     textColor = textColor,
                     onValueChange = { focusTime = it }
@@ -61,7 +72,7 @@ fun CustomFocusDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 TimeSettingItem(
-                    title = "Tiempo de descanso corto (min)",
+                    title = stringResource(Res.string.custom_short_break_minutes),
                     value = shortBreakTime,
                     textColor = textColor,
                     onValueChange = { shortBreakTime = it }
@@ -70,7 +81,7 @@ fun CustomFocusDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 TimeSettingItem(
-                    title = "Tiempo de descanso largo (min)",
+                    title = stringResource(Res.string.custom_long_break_minutes),
                     value = longBreakTime,
                     textColor = textColor,
                     onValueChange = { longBreakTime = it }
@@ -79,7 +90,7 @@ fun CustomFocusDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 TimeSettingItem(
-                    title = "Ciclos antes del descanso largo",
+                    title = stringResource(Res.string.custom_cycles),
                     value = cycles,
                     textColor = textColor,
                     onValueChange = { cycles = it },
@@ -102,7 +113,7 @@ fun CustomFocusDialog(
                         interactionSource = remember { MutableInteractionSource() }
                     ) {
                         Text(
-                            text = "Cancelar",
+                            text = stringResource(Res.string.cancel),
                             fontFamily = GetFontPoppinsMedium(),
                             fontSize = 16.sp,
                             color = backgroundColor,
@@ -112,7 +123,7 @@ fun CustomFocusDialog(
 
                     Button(
                         onClick = {
-                            onConfirm(PomodoroConfiguration("Personalizado", focusTime * 60, shortBreakTime * 60, longBreakTime * 60, cycles))
+                            onConfirm(PomodoroConfiguration(customName, focusTime * 60, shortBreakTime * 60, longBreakTime * 60, cycles))
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = textColor
@@ -121,7 +132,7 @@ fun CustomFocusDialog(
                         interactionSource = remember { MutableInteractionSource() }
                     ) {
                         Text(
-                            text = "Guardar",
+                            text = stringResource(Res.string.save),
                             fontFamily = GetFontPoppinsMedium(),
                             fontSize = 16.sp,
                             color = backgroundColor,

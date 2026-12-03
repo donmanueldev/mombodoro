@@ -1,5 +1,8 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
+import pomodoro.composeapp.generated.resources.ok
+import pomodoro.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,7 +49,7 @@ fun NotificationAlert(
                     colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                 ) {
                     Text(
-                        text = "Aceptar",
+                        text = stringResource(Res.string.ok),
                         fontFamily = GetFontPoppinsMedium(),
                         color = Color.White,
                     )

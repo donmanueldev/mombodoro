@@ -29,12 +29,11 @@ enum class TimerSpeed(val delayMillis: Long) {
 }
 
 sealed interface TimerEvent {
-    data class TimeWarning(val phase: Pomodoro, val secondsRemaining: Int) : TimerEvent
-    data class PhaseCompleted(val phase: Pomodoro) : TimerEvent
-}
+    val phase: Pomodoro
 
-fun Pomodoro.displayTitle(configuration: PomodoroConfiguration): String =
-    if (this == Pomodoro.FOCUS) "$title · ${configuration.name}" else title
+    data class TimeWarning(override val phase: Pomodoro, val secondsRemaining: Int) : TimerEvent
+    data class PhaseCompleted(override val phase: Pomodoro) : TimerEvent
+}
 
 data class TimerTickResult(
     val session: PomodoroSession,
@@ -58,9 +57,6 @@ data class PomodoroSession(
             isRunning = false,
         )
     }
-
-    val phaseTitle: String
-        get() = phase.displayTitle(configuration)
 
     fun toggleRunning(): PomodoroSession = copy(isRunning = !isRunning)
 

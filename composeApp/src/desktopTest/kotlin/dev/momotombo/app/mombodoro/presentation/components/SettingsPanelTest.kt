@@ -1,5 +1,8 @@
 package dev.momotombo.app.mombodoro.presentation.components
 
+import pomodoro.composeapp.generated.resources.test_failed
+import pomodoro.composeapp.generated.resources.test_denied
+import pomodoro.composeapp.generated.resources.Res
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -72,11 +75,11 @@ class SettingsPanelTest {
     @Test
     fun `notification test result copy distinguishes denied and failed`() {
         assertEquals(
-            "Prueba denegada por macOS.",
+            Res.string.test_denied,
             NotificationSettingsState(MacNotificationStatus.Disabled, MacNotificationTestStatus.Denied).testResultLabel,
         )
         assertEquals(
-            "La prueba falló.",
+            Res.string.test_failed,
             NotificationSettingsState(MacNotificationStatus.Enabled, MacNotificationTestStatus.Failed).testResultLabel,
         )
     }

@@ -1,5 +1,13 @@
 package dev.momotombo.app.mombodoro.utils
 
+import pomodoro.composeapp.generated.resources.about_version
+import pomodoro.composeapp.generated.resources.menu_about
+import pomodoro.composeapp.generated.resources.close
+import pomodoro.composeapp.generated.resources.app_name
+import pomodoro.composeapp.generated.resources.about_project
+import pomodoro.composeapp.generated.resources.about_logo
+import pomodoro.composeapp.generated.resources.about_description
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -55,7 +63,7 @@ fun CustomDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Acerca de",
+                        text = stringResource(Res.string.menu_about),
                         fontSize = 16.sp,
                         fontFamily = GetFontPoppinsSemiBold(),
                         color = textColor,
@@ -67,7 +75,7 @@ fun CustomDialog(
                             modifier = Modifier.size(18.dp),
                             painter = painterResource(Res.drawable.ic_close),
                             colorFilter = ColorFilter.tint(color = Color.Black.copy(alpha = 0.5f)),
-                            contentDescription = "Cerrar",
+                            contentDescription = stringResource(Res.string.close),
                         )
                     }
                 }
@@ -80,18 +88,18 @@ fun CustomDialog(
 
                 Image(
                     painter = painterResource(Res.drawable.mombo_app_icon),
-                    contentDescription = "Logo de Mombodoro",
+                    contentDescription = stringResource(Res.string.about_logo),
                     modifier = Modifier.size(76.dp),
                 )
                 Text(
-                    text = "Mombodoro",
+                    text = stringResource(Res.string.app_name),
                     modifier = Modifier.padding(top = 14.dp),
                     color = textColor,
                     fontFamily = GetFontPoppinsSemiBold(),
                     fontSize = 24.sp,
                 )
                 Text(
-                    text = "Un temporizador de enfoque simple para trabajar con intención, descansar a tiempo y volver a lo importante.",
+                    text = stringResource(Res.string.about_description),
                     modifier = Modifier.padding(top = 8.dp),
                     color = textColor.copy(alpha = 0.72f),
                     fontFamily = GetFontPoppinsMedium(),
@@ -100,10 +108,10 @@ fun CustomDialog(
                     lineHeight = 20.sp,
                 )
                 Spacer(Modifier.height(20.dp))
-                AboutLink("Proyecto de Mombodoro", "https://github.com/donmanueldev/mombodoro", textColor)
+                AboutLink(stringResource(Res.string.about_project), "https://github.com/donmanueldev/mombodoro", textColor)
                 AboutLink("Momotombo Dev", "https://momotombo.dev/", textColor)
                 Text(
-                    text = "Versión ${System.getProperty("mombodoro.version", "1.0.0")}",
+                    text = stringResource(Res.string.about_version, System.getProperty("mombodoro.version", "1.0.0")),
                     modifier = Modifier.padding(top = 16.dp),
                     color = textColor.copy(alpha = 0.5f),
                     fontFamily = GetFontPoppinsMedium(),

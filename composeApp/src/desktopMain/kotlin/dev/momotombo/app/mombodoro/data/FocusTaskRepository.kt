@@ -94,7 +94,7 @@ class FocusTaskRepository private constructor(private val databasePath: Path) : 
             statement.setLong(2, System.currentTimeMillis())
             statement.executeUpdate()
             statement.generatedKeys.use { keys ->
-                check(keys.next()) { "SQLite no devolvió el id de la tarea creada." }
+                check(keys.next()) { "SQLite did not return the id of the created task." }
                 FocusTask(id = keys.getLong(1), title = title)
             }
         }

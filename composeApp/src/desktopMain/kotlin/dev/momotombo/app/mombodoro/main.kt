@@ -1,5 +1,22 @@
 package dev.momotombo.app.mombodoro
 
+import pomodoro.composeapp.generated.resources.notification_test_message
+import pomodoro.composeapp.generated.resources.notification_test_title
+import pomodoro.composeapp.generated.resources.tray_tooltip_paused
+import pomodoro.composeapp.generated.resources.tray_tooltip
+import pomodoro.composeapp.generated.resources.menu_quit
+import pomodoro.composeapp.generated.resources.tray_resume_timer
+import pomodoro.composeapp.generated.resources.tray_stop_timer
+import pomodoro.composeapp.generated.resources.tray_hide
+import pomodoro.composeapp.generated.resources.tray_show
+import pomodoro.composeapp.generated.resources.system_macos_stopped
+import pomodoro.composeapp.generated.resources.system_notification_failed
+import pomodoro.composeapp.generated.resources.system_notifications_denied
+import pomodoro.composeapp.generated.resources.system_macos_start_failed
+import pomodoro.composeapp.generated.resources.app_name
+import dev.momotombo.app.mombodoro.presentation.resolveText
+import dev.momotombo.app.mombodoro.presentation.displayTitle
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -88,14 +105,10 @@ private fun ApplicationScope.MombodoroApplication(
     val macMenuBarHost = macMenuBarHostStart?.getOrNull()
     var isMacMenuBarAvailable by remember { mutableStateOf(macMenuBarHost != null) }
     var notificationSystemMessage by remember {
-        mutableStateOf(
-            if (macMenuBarHostStart?.isFailure == true) {
-                "No se pudo iniciar la integración de macOS. Los avisos usarán el sistema alternativo."
-            } else {
-                null
-            }
-        )
+        mutableStateOf(if (macMenuBarHostStart?.isFailure == true) Res.string.system_macos_start_failed else null)
     }
+    val testNotificationTitle = stringResource(Res.string.notification_test_title)
+    val testNotificationMessage = stringResource(Res.string.notification_test_message)
     var notificationSettings by remember {
         mutableStateOf(
             if (!isMacOS) null
@@ -157,13 +170,11 @@ private fun ApplicationScope.MombodoroApplication(
 
                 MacMenuBarAction.NotificationPermissionDenied -> {
                     notificationSettings = notificationSettings?.copy(permission = MacNotificationStatus.Disabled)
-                    notificationSystemMessage =
-                        "Activa las notificaciones para recibir los avisos de Mombodoro."
+                    notificationSystemMessage = Res.string.system_notifications_denied
                 }
 
                 MacMenuBarAction.NotificationDeliveryFailed -> {
-                    notificationSystemMessage =
-                        "Mombodoro no pudo mostrar el aviso. Revisa las notificaciones."
+                    notificationSystemMessage = Res.string.system_notification_failed
                 }
 
                 MacMenuBarAction.NotificationTestDelivered -> {
@@ -191,8 +202,7 @@ private fun ApplicationScope.MombodoroApplication(
                         permission = null,
                         test = MacNotificationTestStatus.Failed,
                     )
-                    notificationSystemMessage =
-                        "La integración de macOS dejó de responder. Los avisos usarán el sistema alternativo."
+                    notificationSystemMessage = Res.string.system_macos_stopped
                 }
             }
         }
@@ -218,9 +228,9 @@ private fun ApplicationScope.MombodoroApplication(
     }
 
     LaunchedEffect(timerState.notification) {
-        val notification = timerState.notification ?: return@LaunchedEffect
+        val notification = timerState.notification?.resolveText() ?: return@LaunchedEffect
         if (macMenuBarHost != null && isMacMenuBarAvailable) {
-            macMenuBarHost.notify(notification)
+            macMenuBarHost.notify(notification.title, notification.message)
         } else {
             trayState.sendNotification(
                 Notification(
@@ -236,24 +246,26 @@ private fun ApplicationScope.MombodoroApplication(
         Tray(
             state = trayState,
             icon = painterResource(Res.drawable.mombo_status_icon),
-            tooltip = timerState.session?.let(::trayTooltip) ?: "Mombodoro",
+            tooltip = timerState.session?.let { trayTooltip(it) } ?: stringResource(Res.string.app_name),
         ) {
-            Item("Mostrar Mombodoro", onClick = { windowState.isMinimized = false })
-            Item("Ocultar Mombodoro", onClick = { windowState.isMinimized = true })
+            Item(stringResource(Res.string.tray_show), onClick = { windowState.isMinimized = false })
+            Item(stringResource(Res.string.tray_hide), onClick = { windowState.isMinimized = true })
             Item(
-                if (timerState.session?.isRunning == true) "Parar temporizador" else "Continuar temporizador",
+                stringResource(
+                    if (timerState.session?.isRunning == true) Res.string.tray_stop_timer else Res.string.tray_resume_timer
+                ),
                 enabled = timerState.session != null,
                 onClick = timerState::toggleRunning,
             )
             Separator()
-            Item("Salir", onClick = ::exitApplication)
+            Item(stringResource(Res.string.menu_quit), onClick = ::exitApplication)
         }
     }
 
     Window(
         state = windowState,
         onCloseRequest = { windowState.isMinimized = true },
-        title = "Mombodoro",
+        title = stringResource(Res.string.app_name),
         icon = painterResource(Res.drawable.mombo_app_icon),
     ) {
         DisposableEffect(window) {
@@ -301,7 +313,7 @@ private fun ApplicationScope.MombodoroApplication(
                             notificationSettings = notificationSettings?.copy(
                                 test = MacNotificationTestStatus.Testing
                             )
-                            macMenuBarHost.testNotification()
+                            macMenuBarHost.testNotification(testNotificationTitle, testNotificationMessage)
                         } else {
                             notificationSettings = notificationSettings?.copy(
                                 test = MacNotificationTestStatus.Failed
@@ -318,10 +330,9 @@ private fun ApplicationScope.MombodoroApplication(
     }
 }
 
-private fun trayTooltip(session: PomodoroSession): String =
-    "Mombodoro · %02d:%02d · %s%s".format(
-        session.remainingSeconds / 60,
-        session.remainingSeconds % 60,
-        session.phaseTitle,
-        if (session.isRunning) "" else " · Pausado",
-    )
+@Composable
+private fun trayTooltip(session: PomodoroSession): String = stringResource(
+    if (session.isRunning) Res.string.tray_tooltip else Res.string.tray_tooltip_paused,
+    "%02d:%02d".format(session.remainingSeconds / 60, session.remainingSeconds % 60),
+    session.phase.displayTitle(session.configuration.name),
+)
