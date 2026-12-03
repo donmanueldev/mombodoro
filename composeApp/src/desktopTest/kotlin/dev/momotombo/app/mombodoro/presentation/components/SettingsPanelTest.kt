@@ -80,4 +80,24 @@ class SettingsPanelTest {
             NotificationSettingsState(MacNotificationStatus.Enabled, MacNotificationTestStatus.Failed).testResultLabel,
         )
     }
+
+    @Test
+    fun `auto start toggle is saved with the configuration`() = runComposeUiTest {
+        var saved: PomodoroConfiguration? = null
+        setContent {
+            SettingsPanel(
+                configuration = configuration,
+                onClose = {},
+                onSave = { saved = it },
+                notificationSettings = null,
+                onNotificationAction = {},
+                modifier = Modifier.width(420.dp),
+            )
+        }
+
+        onNodeWithText("Iniciar la siguiente fase sola").performClick()
+        onNodeWithText("Guardar").performClick()
+
+        assertEquals(true, saved?.autoStartNextPhase)
+    }
 }

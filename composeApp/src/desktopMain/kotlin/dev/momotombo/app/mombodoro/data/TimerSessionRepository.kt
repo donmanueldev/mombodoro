@@ -24,6 +24,7 @@ class TimerSessionRepository(private val databasePath: Path) : TimerSessionStore
                         short_break_seconds INTEGER NOT NULL,
                         long_break_seconds INTEGER NOT NULL,
                         cycles_before_long_break INTEGER NOT NULL,
+                        auto_start_next_phase INTEGER NOT NULL DEFAULT 0,
                         phase TEXT NOT NULL,
                         remaining_seconds INTEGER NOT NULL,
                         completed_focus_sessions INTEGER NOT NULL
@@ -46,6 +47,7 @@ class TimerSessionRepository(private val databasePath: Path) : TimerSessionStore
                             shortBreakSeconds = row.getInt("short_break_seconds"),
                             longBreakSeconds = row.getInt("long_break_seconds"),
                             cyclesBeforeLongBreak = row.getInt("cycles_before_long_break"),
+                            autoStartNextPhase = row.getBoolean("auto_start_next_phase"),
                         ),
                         phase = Pomodoro.valueOf(row.getString("phase")),
                         remainingSeconds = row.getInt("remaining_seconds"),
@@ -70,8 +72,9 @@ class TimerSessionRepository(private val databasePath: Path) : TimerSessionStore
                 """
                 INSERT OR REPLACE INTO timer_session (
                     id, name, focus_seconds, short_break_seconds, long_break_seconds,
-                    cycles_before_long_break, phase, remaining_seconds, completed_focus_sessions
-                ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+                    cycles_before_long_break, auto_start_next_phase, phase, remaining_seconds,
+                    completed_focus_sessions
+                ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """.trimIndent()
             ).use { statement ->
                 val configuration = session.configuration
@@ -80,9 +83,10 @@ class TimerSessionRepository(private val databasePath: Path) : TimerSessionStore
                 statement.setInt(3, configuration.shortBreakSeconds)
                 statement.setInt(4, configuration.longBreakSeconds)
                 statement.setInt(5, configuration.cyclesBeforeLongBreak)
-                statement.setString(6, session.phase.name)
-                statement.setInt(7, session.remainingSeconds)
-                statement.setInt(8, session.completedFocusSessions)
+                statement.setBoolean(6, configuration.autoStartNextPhase)
+                statement.setString(7, session.phase.name)
+                statement.setInt(8, session.remainingSeconds)
+                statement.setInt(9, session.completedFocusSessions)
                 statement.executeUpdate()
             }
         }
