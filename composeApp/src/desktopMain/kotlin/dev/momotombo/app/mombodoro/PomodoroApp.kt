@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
+import dev.momotombo.app.mombodoro.data.FocusSummary
 import dev.momotombo.app.mombodoro.data.Pomodoro
 import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.presentation.components.CustomFocusDialog
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 fun FrameWindowScope.PomodoroApp(
     timerState: PomodoroTimerState,
     taskController: FocusTasksController,
+    todaySummary: FocusSummary?,
     onExit: () -> Unit,
     showNotificationAlert: Boolean,
     notificationSystemMessage: String?,
@@ -121,6 +123,7 @@ fun FrameWindowScope.PomodoroApp(
         } else {
             PomodoroDesktopLayout(
                 session = activeSession,
+                todaySummary = todaySummary,
                 isShowSettingsDialog = isShowSettingsDialog,
                 tasks = taskController.tasks,
                 selectedTaskId = taskController.selectedTaskId,

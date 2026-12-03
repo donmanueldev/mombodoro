@@ -26,6 +26,7 @@ data class TimerNotification(
 /** Single source of truth shared by the window, tray and macOS menu bar. */
 class PomodoroTimerState internal constructor(
     private val clock: MonotonicClock = SystemMonotonicClock,
+    private val onFocusCompleted: (focusSeconds: Int) -> Unit = {},
 ) {
     private var lastUpdateNanos: Long? = null
     private var elapsedRemainderNanos = 0L
@@ -116,6 +117,9 @@ class PomodoroTimerState internal constructor(
         val result = currentSession.advanceBy(elapsedSeconds)
         session = result.session
         notification = result.event?.toNotification(currentSession.configuration)
+        if (result.event == TimerEvent.PhaseCompleted(Pomodoro.FOCUS)) {
+            onFocusCompleted(currentSession.configuration.focusSeconds)
+        }
         if (!result.session.isRunning) resetClock()
         return result.event
     }
