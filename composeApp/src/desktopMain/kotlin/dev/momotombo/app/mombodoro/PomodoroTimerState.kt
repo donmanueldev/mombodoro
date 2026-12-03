@@ -8,6 +8,7 @@ import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.data.PomodoroSession
 import dev.momotombo.app.mombodoro.data.TimerEvent
 import dev.momotombo.app.mombodoro.data.TimerSpeed
+import dev.momotombo.app.mombodoro.data.displayTitle
 
 internal fun interface MonotonicClock {
     fun nowNanos(): Long
@@ -140,6 +141,3 @@ internal fun TimerEvent.toNotification(configuration: PomodoroConfiguration): Ti
         requiresAttention = true,
     )
 }
-
-internal fun Pomodoro.displayTitle(configuration: PomodoroConfiguration): String =
-    if (this == Pomodoro.FOCUS) "Enfoque · ${configuration.name}" else title

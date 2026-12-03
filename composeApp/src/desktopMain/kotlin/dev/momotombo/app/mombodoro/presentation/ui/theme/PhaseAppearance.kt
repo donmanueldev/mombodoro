@@ -8,7 +8,6 @@ import pomodoro.composeapp.generated.resources.ic_break
 import pomodoro.composeapp.generated.resources.ic_focus
 
 data class PhaseAppearance(
-    val label: String,
     val icon: DrawableResource,
     val accent: Color,
 )
@@ -22,7 +21,7 @@ val AppFocusAccent = Color(0xFFB24B3F)
 
 val Pomodoro.appearance: PhaseAppearance
     get() = when (this) {
-        Pomodoro.FOCUS -> PhaseAppearance("Enfoque", Res.drawable.ic_focus, AppFocusAccent)
-        Pomodoro.BREAK -> PhaseAppearance("Descanso corto", Res.drawable.ic_break, Color(0xFF397D78))
-        Pomodoro.LONG_BREAK -> PhaseAppearance("Descanso largo", Res.drawable.ic_break, Color(0xFF8E6D3E))
+        Pomodoro.FOCUS -> PhaseAppearance(Res.drawable.ic_focus, AppFocusAccent)
+        Pomodoro.BREAK -> PhaseAppearance(Res.drawable.ic_break, Color(0xFF397D78))
+        Pomodoro.LONG_BREAK -> PhaseAppearance(Res.drawable.ic_break, Color(0xFF8E6D3E))
     }

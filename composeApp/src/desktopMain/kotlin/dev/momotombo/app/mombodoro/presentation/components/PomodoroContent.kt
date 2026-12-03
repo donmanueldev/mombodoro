@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.momotombo.app.mombodoro.data.Pomodoro
+import dev.momotombo.app.mombodoro.data.PomodoroSession
 import dev.momotombo.app.mombodoro.data.TimerSpeed
 import dev.momotombo.app.mombodoro.presentation.ui.theme.*
 import org.jetbrains.compose.resources.painterResource
@@ -32,27 +33,21 @@ import pomodoro.composeapp.generated.resources.ic_play
 
 @Composable
 fun PomodoroContent(
-    pomodoro: Pomodoro,
-    phaseTitle: String,
-    isPlayPomodoro: Boolean,
-    timerLeft: Int,
-    totalSeconds: Int,
-    completedPomodoros: Int,
-    totalPomodoros: Int,
+    session: PomodoroSession,
     ringSize: Dp,
-    speed: TimerSpeed,
-    onPlayPause: (Boolean) -> Unit,
+    onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
     onPhaseChange: (Pomodoro) -> Unit,
 ) {
-    val appearance = pomodoro.appearance
-    val progress = timerLeft.toFloat() / totalSeconds.coerceAtLeast(1)
+    val appearance = session.phase.appearance
+    val timerLeft = session.remainingSeconds
+    val progress = timerLeft.toFloat() / session.configuration.durationFor(session.phase)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PhaseSelector(selectedPhase = pomodoro, onPhaseChange = onPhaseChange)
+        PhaseSelector(selectedPhase = session.phase, onPhaseChange = onPhaseChange)
         Spacer(Modifier.height(28.dp))
         Box(
             modifier = Modifier.size(ringSize),
@@ -83,7 +78,7 @@ fun PomodoroContent(
                 )
                 Surface(color = appearance.accent.copy(alpha = 0.12f), shape = RoundedCornerShape(100.dp)) {
                     Text(
-                        text = phaseTitle,
+                        text = session.phaseTitle,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                         color = appearance.accent,
                         fontFamily = GetFontPoppinsSemiBold(),
@@ -92,9 +87,9 @@ fun PomodoroContent(
                 }
             }
         }
-        CycleProgress(completedPomodoros, totalPomodoros, appearance.accent)
+        CycleProgress(session.completedFocusSessions, session.configuration.cyclesBeforeLongBreak, appearance.accent)
         Spacer(Modifier.height(24.dp))
-        TimerControls(isPlayPomodoro, appearance.accent, speed, onPlayPause, onSpeedChange)
+        TimerControls(session.isRunning, appearance.accent, session.speed, onPlayPause, onSpeedChange)
     }
 }
 
@@ -111,7 +106,7 @@ private fun PhaseSelector(selectedPhase: Pomodoro, onPhaseChange: (Pomodoro) -> 
                     shape = RoundedCornerShape(100.dp),
                 ) {
                     Text(
-                        text = appearance.label,
+                        text = phase.title,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         color = if (selected) Color.White else AppMutedText,
                         fontFamily = GetFontPoppinsSemiBold(),
@@ -150,13 +145,13 @@ private fun TimerControls(
     isRunning: Boolean,
     accent: Color,
     speed: TimerSpeed,
-    onPlayPause: (Boolean) -> Unit,
+    onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(
             modifier = Modifier.width(190.dp).height(58.dp),
-            onClick = { onPlayPause(!isRunning) },
+            onClick = onPlayPause,
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accent),
         ) {

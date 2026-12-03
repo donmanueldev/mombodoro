@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.presentation.ui.theme.AppCanvas
 import dev.momotombo.app.mombodoro.presentation.ui.theme.AppText
 import dev.momotombo.app.mombodoro.presentation.ui.theme.GetFontPoppinsMedium
@@ -21,7 +22,7 @@ import dev.momotombo.app.mombodoro.presentation.ui.theme.GetFontPoppinsSemiBold
 @Composable
 fun CustomFocusDialog(
     onDismiss: () -> Unit,
-    onConfirm: (String, Int, Int, Int, Int) -> Unit
+    onConfirm: (PomodoroConfiguration) -> Unit,
 ) {
     var focusTime by remember { mutableStateOf(25) }
     var shortBreakTime by remember { mutableStateOf(5) }
@@ -111,7 +112,7 @@ fun CustomFocusDialog(
 
                     Button(
                         onClick = {
-                            onConfirm("Personalizado", focusTime * 60, shortBreakTime * 60, longBreakTime * 60, cycles)
+                            onConfirm(PomodoroConfiguration("Personalizado", focusTime * 60, shortBreakTime * 60, longBreakTime * 60, cycles))
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = textColor
