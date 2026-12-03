@@ -23,6 +23,7 @@ import kotlin.time.Duration.Companion.milliseconds
 fun main() {
     if (System.getProperty("os.name") == "Mac OS X") {
         System.setProperty("apple.awt.application.name", "Mombodoro")
+        System.getProperty("compose.application.resources.dir")?.let { System.setProperty("org.sqlite.lib.path", it) }
     }
 
     launchMombodoro()

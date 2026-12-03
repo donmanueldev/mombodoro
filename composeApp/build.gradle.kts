@@ -8,7 +8,9 @@ val macArchitecture = when (System.getProperty("os.arch")) {
     "x86_64", "amd64" -> "x86_64"
     else -> error("Unsupported macOS architecture: ${System.getProperty("os.arch")}")
 }
-val macSigningIdentity = providers.gradleProperty("compose.desktop.mac.signing.identity")
+val macSqliteArchitecture = if (macArchitecture == "arm64") "aarch64" else macArchitecture
+val macSqliteLibraryName = "libsqlitejdbc.dylib"
+val macSigningIdentity =providers.gradleProperty("compose.desktop.mac.signing.identity")
 val effectiveMacSigningIdentity = macSigningIdentity.orElse("-")
 val macAppStore = providers.gradleProperty("mombodoro.appStore").map(String::toBoolean).orElse(false)
 val macProvisioningProfile = providers.gradleProperty("mombodoro.provisioningProfile").orElse(
@@ -130,6 +132,13 @@ val assembleMacMenuBarHost by tasks.registering(Sync::class) {
     }
     from(macMenuBarHostExecutable) {
         into("macos/MombodoroNotificationHost.app/Contents/MacOS")
+    }
+    from({
+        zipTree(configurations.getByName("desktopRuntimeClasspath").filter { it.name.startsWith("sqlite-jdbc-") }.singleFile)
+    }) {
+        include("org/sqlite/native/Mac/$macSqliteArchitecture/$macSqliteLibraryName")
+        eachFile { path = "macos/$macSqliteLibraryName" }
+        includeEmptyDirs = false
     }
     into(macMenuBarHostResources)
 }
@@ -295,7 +304,8 @@ if (isMacOS) {
 val packagedMacApplication = layout.buildDirectory.dir("compose/binaries/main/app/Mombodoro.app")
 val packagedMacRuntime = packagedMacApplication.map { it.dir("Contents/runtime") }
 val packagedMacSkiko = packagedMacApplication.map { it.file("Contents/app/libskiko-macos-arm64.dylib") }
-val packagedMacNotificationHost = packagedMacApplication.map {
+val packagedMacSqlite = packagedMacApplication.map { it.file("Contents/app/resources/$macSqliteLibraryName") }
+val packagedMacNotificationHost =packagedMacApplication.map {
     it.dir("Contents/app/resources/MombodoroNotificationHost.app")
 }
 val appStoreEntitlements = layout.projectDirectory.file("src/desktopMain/native/macos/Mombodoro.entitlements")
@@ -343,8 +353,16 @@ val signAppStoreSkiko by tasks.registering(Exec::class) {
     ))
 }
 
-val signAppStoreNotificationHost by tasks.registering(Exec::class) {
+val signAppStoreSqlite by tasks.registering(Exec::class) {
     dependsOn(signAppStoreSkiko)
+    commandLine(appStoreCodesignCommand(
+        packagedMacSqlite.get().asFile.absolutePath,
+        appStoreRuntimeEntitlements.asFile.absolutePath,
+    ))
+}
+
+val signAppStoreNotificationHost by tasks.registering(Exec::class) {
+    dependsOn(signAppStoreSqlite)
     commandLine(appStoreCodesignCommand(
         packagedMacNotificationHost.get().asFile.absolutePath,
         appStoreRuntimeEntitlements.asFile.absolutePath,
@@ -415,6 +433,7 @@ val verifyMacNotificationHostBundle by tasks.registering(Exec::class) {
             "test \"\$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' '${hostInfo.get().asFile}')\" = '$macMinimumSystemVersion' && " +
             "vtool -show-build '${hostExecutable.get().asFile}' | grep -q 'minos $macMinimumSystemVersion' && " +
             "grep -q ' java.sql' '${runtimeRelease.get().asFile}' && " +
+            "test -f '${packagedMacSqlite.get().asFile}' && " +
             "codesign --verify --deep --strict '${applicationBundle.get().asFile}'",
     )
 }
