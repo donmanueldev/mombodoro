@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
@@ -30,6 +31,8 @@ import org.jetbrains.compose.resources.painterResource
 import pomodoro.composeapp.generated.resources.Res
 import pomodoro.composeapp.generated.resources.ic_pause
 import pomodoro.composeapp.generated.resources.ic_play
+
+private val isFastForwardAvailable = System.getProperty("mombodoro.fastForward").toBoolean()
 
 @Composable
 fun PomodoroContent(
@@ -156,13 +159,14 @@ private fun TimerControls(
             colors = ButtonDefaults.buttonColors(containerColor = accent),
         ) {
             Image(
-                painterResource(if (isRunning) Res.drawable.ic_pause else Res.drawable.ic_play),
-                if (isRunning) "Pausar temporizador" else "Iniciar temporizador"
+                painter = painterResource(if (isRunning) Res.drawable.ic_pause else Res.drawable.ic_play),
+                contentDescription = if (isRunning) "Pausar temporizador" else "Iniciar temporizador",
+                colorFilter = ColorFilter.tint(Color.White),
             )
             Spacer(Modifier.width(10.dp))
             Text(if (isRunning) "Pausar" else "Empezar", fontFamily = GetFontPoppinsSemiBold(), color = Color.White)
         }
-        Button(
+        if (isFastForwardAvailable) Button(
             modifier = Modifier.height(58.dp),
             onClick = {
                 onSpeedChange(if (speed == TimerSpeed.NORMAL) TimerSpeed.FAST else TimerSpeed.NORMAL)

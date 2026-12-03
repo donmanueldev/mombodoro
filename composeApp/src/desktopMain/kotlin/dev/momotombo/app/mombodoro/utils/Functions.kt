@@ -100,7 +100,7 @@ fun CustomDialog(
                     lineHeight = 20.sp,
                 )
                 Spacer(Modifier.height(20.dp))
-                AboutLink("Proyecto de Mombodoro", "https://github.com/donmanueldev/PomodoroKT", textColor)
+                AboutLink("Proyecto de Mombodoro", "https://github.com/donmanueldev/mombodoro", textColor)
                 AboutLink("Momotombo Dev", "https://momotombo.dev/", textColor)
                 Text(
                     text = "Versión ${System.getProperty("mombodoro.version", "1.0.0")}",

@@ -246,6 +246,7 @@ compose.desktop {
 }
 
 tasks.configureEach {
+    if (name == "run") (this as JavaExec).jvmArgs("-Dmombodoro.fastForward=true")
     if (isMacOS && (name == "run" || name == "prepareAppResources")) {
         dependsOn(signMacMenuBarHost)
     }
