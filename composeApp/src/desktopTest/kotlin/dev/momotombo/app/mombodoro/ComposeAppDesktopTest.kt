@@ -64,20 +64,63 @@ class ComposeAppDesktopTest {
     }
 
     @Test
-    fun `changing configuration always restarts at focus without prior progress`() {
+    fun `changing settings keeps the phase and the remaining time when its duration is unchanged`() {
         val previous = PomodoroSession.start(testConfiguration(cycles = 4)).copy(
             phase = Pomodoro.BREAK,
             remainingSeconds = 120,
-            completedFocusSessions = 3,
+            completedFocusSessions = 2,
+            isRunning = true,
         )
-        val updated = testConfiguration(name = "Trabajo", cycles = 3)
 
-        val restarted = previous.restartWith(updated)
+        val updated = previous.applySettings(testConfiguration(cycles = 6))
 
-        assertEquals(Pomodoro.FOCUS, restarted.phase)
-        assertEquals(updated.focusSeconds, restarted.remainingSeconds)
-        assertEquals(0, restarted.completedFocusSessions)
-        assertEquals(false, restarted.isRunning)
+        assertEquals(Pomodoro.BREAK, updated.phase)
+        assertEquals(120, updated.remainingSeconds)
+        assertEquals(2, updated.completedFocusSessions)
+        assertEquals(true, updated.isRunning)
+        assertEquals(6, updated.configuration.cyclesBeforeLongBreak)
+    }
+
+    @Test
+    fun `changing the current phase duration restarts only that phase`() {
+        val previous = PomodoroSession.start(testConfiguration()).copy(
+            remainingSeconds = 600,
+            completedFocusSessions = 2,
+            isRunning = true,
+        )
+        val configuration = testConfiguration().copy(focusSeconds = 30 * 60)
+
+        val updated = previous.applySettings(configuration)
+
+        assertEquals(Pomodoro.FOCUS, updated.phase)
+        assertEquals(30 * 60, updated.remainingSeconds)
+        assertEquals(2, updated.completedFocusSessions)
+        assertEquals(false, updated.isRunning)
+    }
+
+    @Test
+    fun `fewer cycles keep completed focus sessions inside the new cycle`() {
+        val previous = PomodoroSession.start(testConfiguration(cycles = 4)).copy(completedFocusSessions = 3)
+
+        val updated = previous.applySettings(testConfiguration(cycles = 2))
+
+        assertEquals(1, updated.completedFocusSessions)
+    }
+
+    @Test
+    fun `saving settings while running keeps counting from the same moment`() {
+        val clock = FakeMonotonicClock()
+        val state = PomodoroTimerState(clock)
+        state.selectFocusType(testConfiguration())
+        state.toggleRunning()
+        clock.advanceSeconds(10)
+
+        state.saveSettings(testConfiguration(cycles = 6))
+        clock.advanceSeconds(5)
+        state.tick()
+
+        assertEquals(true, state.session?.isRunning)
+        assertEquals(25 * 60 - 15, state.session?.remainingSeconds)
     }
 
     @Test
