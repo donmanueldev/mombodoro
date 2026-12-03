@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import dev.momotombo.app.mombodoro.data.FocusTask
 import dev.momotombo.app.mombodoro.data.Pomodoro
+import dev.momotombo.app.mombodoro.data.PomodoroSession
 import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.data.TimerSpeed
 import dev.momotombo.app.mombodoro.presentation.NotificationSettingsAction
@@ -36,29 +37,22 @@ import pomodoro.composeapp.generated.resources.ic_tasks
 @Composable
 fun PomodoroDesktopLayout(
     modifier: Modifier = Modifier,
-    pomodoro: Pomodoro,
-    phaseTitle: String,
-    isPlayPomodoro: Boolean,
-    timerLeft: Int,
-    speed: TimerSpeed,
+    session: PomodoroSession,
     isShowSettingsDialog: Boolean,
-    configuration: PomodoroConfiguration,
-    completedPomodoros: Int,
     tasks: List<FocusTask>,
     selectedTaskId: Long?,
-    onPlayPause: (Boolean) -> Unit,
+    onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
     onPhaseChange: (Pomodoro) -> Unit,
     onAddTask: (String) -> Unit,
     onSelectTask: (Long) -> Unit,
     onToggleTask: (Long) -> Unit,
-    onCompleteSelectedTask: (Long) -> Unit,
     onDeleteTask: (Long) -> Unit,
     onSettingsToggle: (Boolean) -> Unit,
     onSaveSettings: (PomodoroConfiguration) -> Unit,
     notificationSettings: NotificationSettingsState?,
     onNotificationAction: (NotificationSettingsAction) -> Unit,
-    onBackToFocusSelector: () -> Unit = {},
+    onBackToFocusSelector: () -> Unit,
 ) {
     var showTasksPanel by remember { mutableStateOf(false) }
     val selectedTask = tasks.firstOrNull { it.id == selectedTaskId }
@@ -69,7 +63,7 @@ fun PomodoroDesktopLayout(
         val compactLayout = maxWidth < 900.dp
         Column(Modifier.fillMaxSize()) {
             TopBar(
-                configurationName = configuration.name,
+                configurationName = session.configuration.name,
                 onChangeSession = onBackToFocusSelector,
                 tasksOpen = showTasksPanel,
                 onOpenTasks = {
@@ -83,34 +77,22 @@ fun PomodoroDesktopLayout(
             )
             if (compactLayout) {
                 CompactWorkspace(
-                    pomodoro = pomodoro,
-                    phaseTitle = phaseTitle,
-                    isPlayPomodoro = isPlayPomodoro,
-                    timerLeft = timerLeft,
-                    speed = speed,
-                    configuration = configuration,
-                    completedPomodoros = completedPomodoros,
+                    session = session,
                     selectedTask = selectedTask,
                     onPlayPause = onPlayPause,
                     onSpeedChange = onSpeedChange,
                     onPhaseChange = onPhaseChange,
-                    onCompleteSelectedTask = onCompleteSelectedTask,
+                    onCompleteSelectedTask = onToggleTask,
                 )
             } else {
                 WideWorkspace(
-                    pomodoro = pomodoro,
-                    phaseTitle = phaseTitle,
-                    isPlayPomodoro = isPlayPomodoro,
-                    timerLeft = timerLeft,
-                    speed = speed,
-                    configuration = configuration,
-                    completedPomodoros = completedPomodoros,
+                    session = session,
                     selectedTask = selectedTask,
                     tasksVisible = showTasksPanel,
                     onPlayPause = onPlayPause,
                     onSpeedChange = onSpeedChange,
                     onPhaseChange = onPhaseChange,
-                    onCompleteSelectedTask = onCompleteSelectedTask,
+                    onCompleteSelectedTask = onToggleTask,
                 )
             }
         }
@@ -118,7 +100,7 @@ fun PomodoroDesktopLayout(
         if (isShowSettingsDialog) {
             SettingsPanel(
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(420.dp),
-                configuration = configuration,
+                configuration = session.configuration,
                 onClose = { onSettingsToggle(false) },
                 onSave = onSaveSettings,
                 notificationSettings = notificationSettings,
@@ -202,16 +184,10 @@ private fun TopBar(
 
 @Composable
 private fun WideWorkspace(
-    pomodoro: Pomodoro,
-    phaseTitle: String,
-    isPlayPomodoro: Boolean,
-    timerLeft: Int,
-    speed: TimerSpeed,
-    configuration: PomodoroConfiguration,
-    completedPomodoros: Int,
+    session: PomodoroSession,
     selectedTask: FocusTask?,
     tasksVisible: Boolean,
-    onPlayPause: (Boolean) -> Unit,
+    onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
     onPhaseChange: (Pomodoro) -> Unit,
     onCompleteSelectedTask: (Long) -> Unit,
@@ -227,13 +203,7 @@ private fun WideWorkspace(
         ) {
             TimerWorkspace(
                 modifier = Modifier.width(workspaceWidth).fillMaxHeight().padding(bottom = 32.dp),
-                pomodoro = pomodoro,
-                phaseTitle = phaseTitle,
-                isPlayPomodoro = isPlayPomodoro,
-                timerLeft = timerLeft,
-                speed = speed,
-                configuration = configuration,
-                completedPomodoros = completedPomodoros,
+                session = session,
                 selectedTask = selectedTask,
                 onPlayPause = onPlayPause,
                 onSpeedChange = onSpeedChange,
@@ -246,28 +216,16 @@ private fun WideWorkspace(
 
 @Composable
 private fun CompactWorkspace(
-    pomodoro: Pomodoro,
-    phaseTitle: String,
-    isPlayPomodoro: Boolean,
-    timerLeft: Int,
-    speed: TimerSpeed,
-    configuration: PomodoroConfiguration,
-    completedPomodoros: Int,
+    session: PomodoroSession,
     selectedTask: FocusTask?,
-    onPlayPause: (Boolean) -> Unit,
+    onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
     onPhaseChange: (Pomodoro) -> Unit,
     onCompleteSelectedTask: (Long) -> Unit,
 ) {
     TimerWorkspace(
         modifier = Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 20.dp),
-        pomodoro = pomodoro,
-        phaseTitle = phaseTitle,
-        isPlayPomodoro = isPlayPomodoro,
-        timerLeft = timerLeft,
-        speed = speed,
-        configuration = configuration,
-        completedPomodoros = completedPomodoros,
+        session = session,
         selectedTask = selectedTask,
         onPlayPause = onPlayPause,
         onSpeedChange = onSpeedChange,
@@ -279,15 +237,9 @@ private fun CompactWorkspace(
 @Composable
 private fun TimerWorkspace(
     modifier: Modifier,
-    pomodoro: Pomodoro,
-    phaseTitle: String,
-    isPlayPomodoro: Boolean,
-    timerLeft: Int,
-    speed: TimerSpeed,
-    configuration: PomodoroConfiguration,
-    completedPomodoros: Int,
+    session: PomodoroSession,
     selectedTask: FocusTask?,
-    onPlayPause: (Boolean) -> Unit,
+    onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
     onPhaseChange: (Pomodoro) -> Unit,
     onCompleteSelectedTask: (Long) -> Unit,
@@ -300,15 +252,8 @@ private fun TimerWorkspace(
             verticalArrangement = Arrangement.Center,
         ) {
             PomodoroContent(
-                pomodoro = pomodoro,
-                phaseTitle = phaseTitle,
-                isPlayPomodoro = isPlayPomodoro,
-                timerLeft = timerLeft,
-                totalSeconds = configuration.durationFor(pomodoro),
-                completedPomodoros = completedPomodoros,
-                totalPomodoros = configuration.cyclesBeforeLongBreak,
+                session = session,
                 ringSize = ringSize,
-                speed = speed,
                 onPlayPause = onPlayPause,
                 onSpeedChange = onSpeedChange,
                 onPhaseChange = onPhaseChange,
@@ -324,7 +269,7 @@ private fun TimerWorkspace(
             } else {
                 SelectedTaskControl(
                     title = selectedTask.title,
-                    accent = pomodoro.appearance.accent,
+                    accent = session.phase.appearance.accent,
                     onComplete = { onCompleteSelectedTask(selectedTask.id) },
                 )
             }

@@ -32,6 +32,9 @@ sealed interface TimerEvent {
     data class PhaseCompleted(val phase: Pomodoro) : TimerEvent
 }
 
+fun Pomodoro.displayTitle(configuration: PomodoroConfiguration): String =
+    if (this == Pomodoro.FOCUS) "$title · ${configuration.name}" else title
+
 data class TimerTickResult(
     val session: PomodoroSession,
     val event: TimerEvent? = null,
@@ -56,7 +59,7 @@ data class PomodoroSession(
     }
 
     val phaseTitle: String
-        get() = if (phase == Pomodoro.FOCUS) "Enfoque · ${configuration.name}" else phase.title
+        get() = phase.displayTitle(configuration)
 
     fun toggleRunning(): PomodoroSession = copy(isRunning = !isRunning)
 

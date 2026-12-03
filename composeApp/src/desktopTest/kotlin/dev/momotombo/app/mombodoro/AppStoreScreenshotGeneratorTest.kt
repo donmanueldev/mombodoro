@@ -12,7 +12,7 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import dev.momotombo.app.mombodoro.data.FocusTask
 import dev.momotombo.app.mombodoro.data.Pomodoro
 import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
-import dev.momotombo.app.mombodoro.data.TimerSpeed
+import dev.momotombo.app.mombodoro.data.PomodoroSession
 import dev.momotombo.app.mombodoro.presentation.NotificationSettingsState
 import dev.momotombo.app.mombodoro.presentation.components.FocusTypeSelector
 import dev.momotombo.app.mombodoro.presentation.view.desktop.PomodoroDesktopLayout
@@ -45,7 +45,7 @@ class AppStoreScreenshotGeneratorTest {
         Files.createDirectories(outputDirectory)
 
         runDesktopComposeUiTest(width = 1440, height = 900) {
-            setContent { MaterialTheme { FocusTypeSelector(onSelectFocusType = { _, _, _, _, _ -> }) } }
+            setContent { MaterialTheme { FocusTypeSelector(onSelectPreset = {}, onCustomize = {}) } }
             saveScreenshot(outputDirectory.resolve("01-selector-de-sesion.png"))
         }
 
@@ -54,7 +54,6 @@ class AppStoreScreenshotGeneratorTest {
                 MaterialTheme {
                     timerLayout(
                         pomodoro = Pomodoro.FOCUS,
-                        phaseTitle = "Enfoque · Pomodoro",
                         timerLeft = 18 * 60 + 42,
                         completedPomodoros = 1,
                     )
@@ -69,7 +68,6 @@ class AppStoreScreenshotGeneratorTest {
                 MaterialTheme {
                     timerLayout(
                         pomodoro = Pomodoro.BREAK,
-                        phaseTitle = "Descanso corto",
                         timerLeft = 4 * 60 + 18,
                         completedPomodoros = 2,
                     )
@@ -83,7 +81,6 @@ class AppStoreScreenshotGeneratorTest {
                 MaterialTheme {
                     timerLayout(
                         pomodoro = Pomodoro.FOCUS,
-                        phaseTitle = "Enfoque · Pomodoro",
                         timerLeft = 25 * 60,
                         completedPomodoros = 0,
                         showSettings = true,
@@ -97,19 +94,18 @@ class AppStoreScreenshotGeneratorTest {
     @Composable
     private fun timerLayout(
         pomodoro: Pomodoro,
-        phaseTitle: String,
         timerLeft: Int,
         completedPomodoros: Int,
         showSettings: Boolean = false,
     ) = PomodoroDesktopLayout(
-        pomodoro = pomodoro,
-        phaseTitle = phaseTitle,
-        isPlayPomodoro = pomodoro == Pomodoro.FOCUS,
-        timerLeft = timerLeft,
-        speed = TimerSpeed.NORMAL,
+        session = PomodoroSession(
+            configuration = configuration,
+            phase = pomodoro,
+            remainingSeconds = timerLeft,
+            completedFocusSessions = completedPomodoros,
+            isRunning = pomodoro == Pomodoro.FOCUS,
+        ),
         isShowSettingsDialog = showSettings,
-        configuration = configuration,
-        completedPomodoros = completedPomodoros,
         tasks = tasks,
         selectedTaskId = 1,
         onPlayPause = {},
@@ -118,7 +114,6 @@ class AppStoreScreenshotGeneratorTest {
         onAddTask = {},
         onSelectTask = {},
         onToggleTask = {},
-        onCompleteSelectedTask = {},
         onDeleteTask = {},
         onSettingsToggle = {},
         onSaveSettings = {},
@@ -127,6 +122,7 @@ class AppStoreScreenshotGeneratorTest {
             test = MacNotificationTestStatus.Idle,
         ),
         onNotificationAction = {},
+        onBackToFocusSelector = {},
     )
 
     private fun androidx.compose.ui.test.ComposeUiTest.saveScreenshot(path: Path) {

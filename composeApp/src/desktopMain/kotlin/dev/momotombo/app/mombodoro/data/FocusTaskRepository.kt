@@ -3,7 +3,10 @@ package dev.momotombo.app.mombodoro.data
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.Statement
+import java.sql.Types
 
 /** Almacenamiento local de las tareas de enfoque para la aplicación de escritorio. */
 interface FocusTaskStore {
@@ -85,7 +88,7 @@ class FocusTaskRepository private constructor(private val databasePath: Path) : 
     override fun add(title: String): FocusTask = connection().use { connection ->
         connection.prepareStatement(
             "INSERT INTO focus_tasks (title, created_at) VALUES (?, ?)",
-            java.sql.Statement.RETURN_GENERATED_KEYS,
+            Statement.RETURN_GENERATED_KEYS,
         ).use { statement ->
             statement.setString(1, title)
             statement.setLong(2, System.currentTimeMillis())
@@ -98,57 +101,36 @@ class FocusTaskRepository private constructor(private val databasePath: Path) : 
     }
 
     override fun updateCompletion(id: Long, isCompleted: Boolean) {
-        connection().use { connection ->
-            connection.prepareStatement("UPDATE focus_tasks SET is_completed = ? WHERE id = ?").use { statement ->
-                statement.setInt(1, if (isCompleted) 1 else 0)
-                statement.setLong(2, id)
-                statement.executeUpdate()
-            }
-        }
+        connection().use { it.updateCompletion(id, isCompleted) }
     }
 
     override fun updateCompletionAndSelection(id: Long, isCompleted: Boolean, selectedTaskId: Long?) {
-        connection().use { connection ->
-            connection.autoCommit = false
-            try {
-                connection.prepareStatement("UPDATE focus_tasks SET is_completed = ? WHERE id = ?").use { statement ->
-                    statement.setInt(1, if (isCompleted) 1 else 0)
-                    statement.setLong(2, id)
-                    statement.executeUpdate()
-                }
-                saveSelectedTaskId(connection, selectedTaskId)
-                connection.commit()
-            } catch (exception: Exception) {
-                connection.rollback()
-                throw exception
-            }
+        transaction {
+            updateCompletion(id, isCompleted)
+            saveSelectedTaskId(selectedTaskId)
         }
     }
 
     override fun saveSelectedTaskId(id: Long?) {
-        connection().use { connection ->
-            saveSelectedTaskId(connection, id)
-        }
+        connection().use { it.saveSelectedTaskId(id) }
     }
 
     override fun delete(id: Long) {
-        connection().use { connection ->
-            connection.prepareStatement("DELETE FROM focus_tasks WHERE id = ?").use { statement ->
-                statement.setLong(1, id)
-                statement.executeUpdate()
-            }
-        }
+        connection().use { it.deleteTask(id) }
     }
 
     override fun deleteAndSelect(id: Long, selectedTaskId: Long?) {
+        transaction {
+            deleteTask(id)
+            saveSelectedTaskId(selectedTaskId)
+        }
+    }
+
+    private fun transaction(block: Connection.() -> Unit) {
         connection().use { connection ->
             connection.autoCommit = false
             try {
-                connection.prepareStatement("DELETE FROM focus_tasks WHERE id = ?").use { statement ->
-                    statement.setLong(1, id)
-                    statement.executeUpdate()
-                }
-                saveSelectedTaskId(connection, selectedTaskId)
+                connection.block()
                 connection.commit()
             } catch (exception: Exception) {
                 connection.rollback()
@@ -157,14 +139,29 @@ class FocusTaskRepository private constructor(private val databasePath: Path) : 
         }
     }
 
-    private fun saveSelectedTaskId(connection: java.sql.Connection, id: Long?) {
-        connection.prepareStatement(
+    private fun Connection.updateCompletion(id: Long, isCompleted: Boolean) {
+        prepareStatement("UPDATE focus_tasks SET is_completed = ? WHERE id = ?").use { statement ->
+            statement.setInt(1, if (isCompleted) 1 else 0)
+            statement.setLong(2, id)
+            statement.executeUpdate()
+        }
+    }
+
+    private fun Connection.deleteTask(id: Long) {
+        prepareStatement("DELETE FROM focus_tasks WHERE id = ?").use { statement ->
+            statement.setLong(1, id)
+            statement.executeUpdate()
+        }
+    }
+
+    private fun Connection.saveSelectedTaskId(id: Long?) {
+        prepareStatement(
             """
             INSERT INTO focus_task_selection (id, selected_task_id) VALUES (1, ?)
             ON CONFLICT(id) DO UPDATE SET selected_task_id = excluded.selected_task_id
             """.trimIndent()
         ).use { statement ->
-            if (id == null) statement.setNull(1, java.sql.Types.INTEGER) else statement.setLong(1, id)
+            if (id == null) statement.setNull(1, Types.INTEGER) else statement.setLong(1, id)
             statement.executeUpdate()
         }
     }
