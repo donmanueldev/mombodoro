@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import dev.momotombo.app.mombodoro.data.FocusSummary
 import dev.momotombo.app.mombodoro.data.FocusTask
 import dev.momotombo.app.mombodoro.data.Pomodoro
 import dev.momotombo.app.mombodoro.data.PomodoroSession
@@ -24,6 +25,7 @@ import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
 import dev.momotombo.app.mombodoro.data.TimerSpeed
 import dev.momotombo.app.mombodoro.presentation.NotificationSettingsAction
 import dev.momotombo.app.mombodoro.presentation.NotificationSettingsState
+import dev.momotombo.app.mombodoro.presentation.label
 import dev.momotombo.app.mombodoro.presentation.components.PomodoroContent
 import dev.momotombo.app.mombodoro.presentation.components.SelectedTaskControl
 import dev.momotombo.app.mombodoro.presentation.components.SettingsPanel
@@ -38,6 +40,7 @@ import pomodoro.composeapp.generated.resources.ic_tasks
 fun PomodoroDesktopLayout(
     modifier: Modifier = Modifier,
     session: PomodoroSession,
+    todaySummary: FocusSummary?,
     isShowSettingsDialog: Boolean,
     tasks: List<FocusTask>,
     selectedTaskId: Long?,
@@ -78,6 +81,7 @@ fun PomodoroDesktopLayout(
             if (compactLayout) {
                 CompactWorkspace(
                     session = session,
+                    todaySummary = todaySummary,
                     selectedTask = selectedTask,
                     onPlayPause = onPlayPause,
                     onSpeedChange = onSpeedChange,
@@ -87,6 +91,7 @@ fun PomodoroDesktopLayout(
             } else {
                 WideWorkspace(
                     session = session,
+                    todaySummary = todaySummary,
                     selectedTask = selectedTask,
                     tasksVisible = showTasksPanel,
                     onPlayPause = onPlayPause,
@@ -185,6 +190,7 @@ private fun TopBar(
 @Composable
 private fun WideWorkspace(
     session: PomodoroSession,
+    todaySummary: FocusSummary?,
     selectedTask: FocusTask?,
     tasksVisible: Boolean,
     onPlayPause: () -> Unit,
@@ -204,6 +210,7 @@ private fun WideWorkspace(
             TimerWorkspace(
                 modifier = Modifier.width(workspaceWidth).fillMaxHeight().padding(bottom = 32.dp),
                 session = session,
+                todaySummary = todaySummary,
                 selectedTask = selectedTask,
                 onPlayPause = onPlayPause,
                 onSpeedChange = onSpeedChange,
@@ -217,6 +224,7 @@ private fun WideWorkspace(
 @Composable
 private fun CompactWorkspace(
     session: PomodoroSession,
+    todaySummary: FocusSummary?,
     selectedTask: FocusTask?,
     onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
@@ -226,6 +234,7 @@ private fun CompactWorkspace(
     TimerWorkspace(
         modifier = Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 20.dp),
         session = session,
+        todaySummary = todaySummary,
         selectedTask = selectedTask,
         onPlayPause = onPlayPause,
         onSpeedChange = onSpeedChange,
@@ -238,6 +247,7 @@ private fun CompactWorkspace(
 private fun TimerWorkspace(
     modifier: Modifier,
     session: PomodoroSession,
+    todaySummary: FocusSummary?,
     selectedTask: FocusTask?,
     onPlayPause: () -> Unit,
     onSpeedChange: (TimerSpeed) -> Unit,
@@ -258,6 +268,15 @@ private fun TimerWorkspace(
                 onSpeedChange = onSpeedChange,
                 onPhaseChange = onPhaseChange,
             )
+            todaySummary?.let { summary ->
+                Text(
+                    text = summary.label(),
+                    modifier = Modifier.padding(top = 10.dp),
+                    color = AppMutedText,
+                    fontFamily = GetFontPoppinsMedium(),
+                    fontSize = 13.sp,
+                )
+            }
             Spacer(Modifier.height(22.dp))
             if (selectedTask == null) {
                 Text(

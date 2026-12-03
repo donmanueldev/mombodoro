@@ -4,6 +4,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
+import dev.momotombo.app.mombodoro.data.FocusHistoryRepository
+import dev.momotombo.app.mombodoro.data.FocusSummary
 import dev.momotombo.app.mombodoro.data.FocusTaskRepository
 import dev.momotombo.app.mombodoro.data.PomodoroSession
 import dev.momotombo.app.mombodoro.data.TimerSessionRepository
@@ -15,6 +17,7 @@ import dev.momotombo.app.mombodoro.presentation.NotificationSettingsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import pomodoro.composeapp.generated.resources.Res
@@ -23,6 +26,9 @@ import pomodoro.composeapp.generated.resources.mombo_status_icon
 import java.awt.Dimension
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
 
 fun main() {
@@ -40,15 +46,39 @@ private const val MinimumWindowHeight = 720
 private fun launchMombodoro() {
     val sessionStore = runCatching { TimerSessionRepository(defaultDatabasePath()) }.getOrNull()
     val savedSession = sessionStore?.let { store -> runCatching { store.load() }.getOrNull() }
-    application { MombodoroApplication(sessionStore, savedSession) }
+    val historyStore = runCatching { FocusHistoryRepository(defaultDatabasePath()) }.getOrNull()
+    application { MombodoroApplication(sessionStore, savedSession, historyStore) }
 }
 
 @Composable
-private fun ApplicationScope.MombodoroApplication(sessionStore: TimerSessionStore?, savedSession: PomodoroSession?) {
+private fun ApplicationScope.MombodoroApplication(
+    sessionStore: TimerSessionStore?,
+    savedSession: PomodoroSession?,
+    historyStore: FocusHistoryRepository?,
+) {
     val isMacOS = System.getProperty("os.name") == "Mac OS X"
     val windowState = rememberWindowState(size = DpSize(1280.dp, 820.dp))
     val trayState = rememberTrayState()
-    val timerState = remember { PomodoroTimerState().apply { savedSession?.let(::restore) } }
+    val historyScope = rememberCoroutineScope()
+    var todaySummary by remember { mutableStateOf<FocusSummary?>(null) }
+    fun refreshTodaySummary() {
+        if (historyStore == null) return
+        historyScope.launch {
+            val startOfToday = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
+            todaySummary = withContext(Dispatchers.IO) {
+                runCatching { historyStore.summarySince(startOfToday) }.getOrNull()
+            }
+        }
+    }
+    val timerState = remember {
+        PomodoroTimerState(onFocusCompleted = { focusSeconds ->
+            if (historyStore != null) historyScope.launch {
+                withContext(Dispatchers.IO) { runCatching { historyStore.record(focusSeconds, Instant.now()) } }
+                refreshTodaySummary()
+            }
+        }).apply { savedSession?.let(::restore) }
+    }
+    LaunchedEffect(historyStore) { refreshTodaySummary() }
     val taskController = remember { FocusTasksController() }
     var isWindowActive by remember { mutableStateOf(false) }
     var shouldActivateWindow by remember { mutableStateOf(false) }
@@ -258,6 +288,7 @@ private fun ApplicationScope.MombodoroApplication(sessionStore: TimerSessionStor
         PomodoroApp(
             timerState = timerState,
             taskController = taskController,
+            todaySummary = todaySummary,
             onExit = ::exitApplication,
             showNotificationAlert = isWindowActive && !windowState.isMinimized,
             notificationSystemMessage = notificationSystemMessage,

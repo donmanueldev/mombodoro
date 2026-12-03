@@ -76,6 +76,21 @@ class ComposeAppDesktopTest {
     }
 
     @Test
+    fun `completed focus periods are reported once and skipped phases are not`() {
+        val clock = FakeMonotonicClock()
+        val reported = mutableListOf<Int>()
+        val state = PomodoroTimerState(clock, onFocusCompleted = { reported += it })
+        state.selectFocusType(testConfiguration().copy(focusSeconds = 2))
+        state.toggleRunning()
+        clock.advanceSeconds(2)
+        state.tick()
+        state.switchPhase(Pomodoro.FOCUS)
+        state.switchPhase(Pomodoro.LONG_BREAK)
+
+        assertEquals(listOf(2), reported)
+    }
+
+    @Test
     fun `completing the configured number of focus periods starts a long break`() {
         val configuration = testConfiguration(cycles = 2)
         val session = PomodoroSession.start(configuration).copy(

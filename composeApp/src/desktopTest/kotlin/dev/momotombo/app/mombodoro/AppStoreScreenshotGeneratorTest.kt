@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import dev.momotombo.app.mombodoro.data.FocusSummary
 import dev.momotombo.app.mombodoro.data.FocusTask
 import dev.momotombo.app.mombodoro.data.Pomodoro
 import dev.momotombo.app.mombodoro.data.PomodoroConfiguration
@@ -105,6 +106,7 @@ class AppStoreScreenshotGeneratorTest {
             completedFocusSessions = completedPomodoros,
             isRunning = pomodoro == Pomodoro.FOCUS,
         ),
+        todaySummary = FocusSummary(sessions = completedPomodoros, focusSeconds = completedPomodoros * 25 * 60),
         isShowSettingsDialog = showSettings,
         tasks = tasks,
         selectedTaskId = 1,
