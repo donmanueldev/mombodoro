@@ -1,5 +1,6 @@
 package dev.momotombo.app.mombodoro
 
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
 import pomodoro.composeapp.generated.resources.Res
@@ -38,11 +39,19 @@ class AppStoreScreenshotGeneratorTest {
         cyclesBeforeLongBreak = 4,
     )
 
-    private val tasks = listOf(
-        FocusTask(1, "Preparar la presentación del proyecto"),
-        FocusTask(2, "Revisar las tareas de hoy"),
-        FocusTask(3, "Responder mensajes pendientes", isCompleted = true),
-    )
+    private val tasks = if (Locale.getDefault().language == "en") {
+        listOf(
+            FocusTask(1, "Prepare the project presentation"),
+            FocusTask(2, "Review today’s tasks"),
+            FocusTask(3, "Reply to pending messages", isCompleted = true),
+        )
+    } else {
+        listOf(
+            FocusTask(1, "Preparar la presentación del proyecto"),
+            FocusTask(2, "Revisar las tareas de hoy"),
+            FocusTask(3, "Responder mensajes pendientes", isCompleted = true),
+        )
+    }
 
     @Test
     fun `generate App Store screenshots when an output directory is configured`() {
